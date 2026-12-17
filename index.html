@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gym Tracker</title>
+<meta name="claude:search" content="Diario di allenamento personale in italiano: schede con timer di recupero, carichi consigliati, record, calendario costanza, dati bilancia, foto progressi e piano pasti con sostituzioni. Stile liquid glass con pannelli traslucidi, tema chiaro o scuro.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap">
+<style>
+/* layout: colonna singola da telefono, due colonne su PC, navigazione in basso */
+:root{--bg:#eef0ee;--panel:#fff;--ink:#15181b;--muted:#5d656d;--line:#d6dad7;--red:#c81f25;--blue:#1d5cb8;--yellow:#8f6600;--green:#1f7a45;--pink:#d6337c;--gymc:#e8630a;--muayc:#8e24d6;
+--fd:"Barlow Condensed","Arial Narrow",sans-serif;--fb:"Barlow",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111315;--panel:#1b1e22;--ink:#eceeef;--muted:#99a1a9;--line:#2f343a;--red:#e8383f;--blue:#3f7fd9;--yellow:#e8b923;--green:#3fae6b;--pink:#f0609e;--gymc:#ff8a1f;--muayc:#b45cff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111315;--panel:#1b1e22;--ink:#eceeef;--muted:#99a1a9;--line:#2f343a;--red:#e8383f;--blue:#3f7fd9;--yellow:#e8b923;--green:#3fae6b;--pink:#f0609e;--gymc:#ff8a1f;--muayc:#b45cff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--fb);padding:env(safe-area-inset-top) 0 calc(150px + env(safe-area-inset-bottom))}
+main{max-width:920px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+h1,h2,h3{font-family:var(--fd);margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:34px}h2{font-size:23px}h3{font-size:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:10px;min-width:0;align-content:start}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.cols{display:flex;flex-direction:column;gap:14px}.col{display:contents}
+.o2{order:1}.o3{order:2}.o4{order:3}.o4>.card{align-content:space-between}
+.week{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:480px){.week{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:760px){.cols{flex-direction:row;align-items:stretch}.col{display:flex;flex-direction:column;gap:14px;flex:1;min-width:0}.col>:last-child{flex:1}}
+.fill{align-items:stretch}.fill>.card{display:flex;flex-direction:column}.fill>.card>.row{margin-top:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
+.muted{color:var(--muted);font-size:14px}.warn{color:var(--yellow)}.bad{color:var(--red)}.good{color:var(--green)}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 14px;cursor:pointer;font-weight:600;min-height:42px}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button.on{border-color:var(--blue);background:var(--blue);color:#fff}
+button.sm{min-height:32px;padding:4px 10px;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+button.head{border:0;padding:0;text-align:left;background:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+textarea{font:inherit;color:inherit;resize:vertical}
+.cal button.d{width:40px;max-width:100%;height:40px;min-height:0;padding:0;justify-self:center;border-radius:50%;font-weight:500;background:none;border:1px solid transparent}
+.cal button.d{position:relative}
+.cal button.pg{border:4px solid var(--gymc)}
+.cal button.pm{border:4px solid var(--muayc)}
+.cal button.pb{border:4px solid;border-color:var(--gymc) var(--muayc) var(--muayc) var(--gymc)}
+.cal button.gold{background:#f7d765;border:2px solid #c99700;color:#221a00;font-weight:600}
+.cal button.silver{background:#d5dae0;border:2px solid #8a94a0;color:#15181b;font-weight:600}
+.cal button.skip{background:none;border:3px dashed var(--blue);color:var(--ink)}
+:root{--mix:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><path d='M30.73 5.27A18 18 0 0 0 5.27 30.73Z' fill='%23c81f25'/><path d='M29.67 6.33A16.5 16.5 0 0 1 6.33 29.67' fill='none' stroke='%234a8ff0' stroke-width='3' stroke-dasharray='6 5.45'/></svg>") center/100% 100% no-repeat}
+:root{--mixb:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><path d='M30.73 5.27A18 18 0 0 1 5.27 30.73Z' fill='%23c81f25'/><path d='M29.67 6.33A16.5 16.5 0 0 0 6.33 29.67' fill='none' stroke='%234a8ff0' stroke-width='3' stroke-dasharray='6 5.45'/></svg>") center/100% 100% no-repeat}
+.cal button.mix,.cal button.mixb{background:var(--mix);border:0;color:var(--ink);font-weight:600}
+.cal button.mixb{background:var(--mixb)}
+.cal button.miss{background:#c81f25;border:2px solid #c81f25;color:#fff}
+.star{position:absolute;top:-7px;right:-4px;font-size:17px;line-height:1;text-shadow:0 0 2px var(--panel),0 0 2px var(--panel)}
+.gold .star,.key.g{color:#d9a400}.silver .star,.key.s{color:#8a94a0}
+.cal button.today{outline:2px solid var(--ink);outline-offset:1px}
+.cal button.sel{box-shadow:0 0 0 4px var(--muted)}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0;width:100%;font-size:16px}
+label{display:grid;gap:3px;font-size:13px;color:var(--muted);align-content:end}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:center;padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:3}
+nav button{flex:1;max-width:150px;min-width:0;border:0;padding:8px 0;font-family:var(--fd);font-size:16px;background:none;color:var(--muted)}
+nav button[aria-current]{color:var(--ink);box-shadow:inset 0 -3px var(--blue)}
+#timer{position:fixed;left:0;right:0;bottom:calc(55px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:8px 16px;display:none;gap:10px;align-items:center;justify-content:center;z-index:4}
+#timer b{font:700 40px/1 var(--fd);font-variant-numeric:tabular-nums;min-width:3ch}
+#timer button{background:none;color:inherit;border-color:currentColor}
+#timer.over{background:var(--green);color:#fff}
+.set{display:grid;grid-template-columns:26px 1fr 1fr 52px;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
+.set input{text-align:center;font-size:18px}
+.cue{border-left:4px solid var(--blue);padding:4px 0 4px 10px;font-weight:600}
+.target{font:700 30px/1 var(--fd);font-variant-numeric:tabular-nums}
+.plates{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.plate{border-radius:3px;color:#fff;font:700 13px var(--fd);width:30px;display:grid;place-items:center}
+.tiles{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+.tile{border:1px solid var(--line);border-radius:6px;padding:8px}
+.tile b{display:block;font:700 26px/1.1 var(--fd);font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:13px}
+.cal div{height:40px;border-radius:4px;border:1px solid var(--line);display:grid;place-content:center;font-variant-numeric:tabular-nums}
+.cal .h{border:0;height:auto;color:var(--muted)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--line);padding:6px 8px 6px 0;text-align:left;font-size:14px}
+svg{display:block;max-width:100%}svg text{fill:var(--muted);font:12px var(--fb)}
+.chart{min-width:0;min-height:165px;overflow:hidden}
+.single{display:grid;place-content:center;justify-items:center;min-height:120px;border:1px dashed var(--line);border-radius:6px;text-align:center;padding:8px}
+.single b{font:700 30px var(--fd)}
+.tabs{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:700px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.form{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.exlist{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.card>button.sm{justify-self:start}
+.log{max-height:620px;overflow-y:auto;display:grid;gap:10px}
+.legend td{padding:5px 8px 5px 0;vertical-align:middle}.legend td:first-child{width:34px}
+.sw{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:14px;line-height:1}
+.photos{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.photos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px}
+ul{margin:0;padding-left:18px}
+#toast{position:fixed;left:12px;right:12px;max-width:520px;margin:0 auto;z-index:5}
+#toast .card{border:2px solid var(--green);box-shadow:0 6px 24px #0006}
+#banner{background:#e8b923;color:#000;padding:8px 16px;display:none;text-align:center}
+</style>
+<style id="smoked-glass">
+/* riferimento: vetro fumé, accento arancio-rosso, numeri grandi e leggeri */
+:root{--acc:#f04a12;--bg:#dde2e5;--ink:#11191d;--muted:#4f5d64;--line:rgba(20,40,50,.12);--glass:rgba(255,255,255,.55);--glass2:rgba(255,255,255,.72);--edge:rgba(255,255,255,.95);--shade:0 14px 34px rgba(30,50,62,.16);--field:rgba(255,255,255,.62);--tick:rgba(20,40,50,.13);--orb1:rgba(255,255,255,.9);--orb2:rgba(120,150,165,.35);--orb3:rgba(255,90,30,.20);--fd:"Urbanist",system-ui,sans-serif;--fb:"Urbanist",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--acc:#ff4d12;--bg:#101a1e;--ink:#f4f7f8;--muted:#a3b2b9;--blue:#6fabff;--line:rgba(255,255,255,.08);--glass:rgba(190,215,225,.075);--glass2:rgba(190,215,225,.135);--edge:rgba(255,255,255,.14);--shade:0 18px 40px rgba(0,0,0,.38);--field:rgba(4,12,15,.42);--tick:rgba(255,255,255,.12);--orb1:rgba(88,125,138,.55);--orb2:rgba(150,170,178,.22);--orb3:rgba(255,70,15,.20)}}
+:root[data-theme="dark"]{--acc:#ff4d12;--bg:#101a1e;--ink:#f4f7f8;--muted:#a3b2b9;--blue:#6fabff;--line:rgba(255,255,255,.08);--glass:rgba(190,215,225,.075);--glass2:rgba(190,215,225,.135);--edge:rgba(255,255,255,.14);--shade:0 18px 40px rgba(0,0,0,.38);--field:rgba(4,12,15,.42);--tick:rgba(255,255,255,.12);--orb1:rgba(88,125,138,.55);--orb2:rgba(150,170,178,.22);--orb3:rgba(255,70,15,.20)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(55vmax 40vmax at 90% 0%,var(--orb1),transparent 65%),radial-gradient(40vmax 40vmax at 0% 45%,var(--orb2),transparent 68%),radial-gradient(55vmax 40vmax at 85% 100%,var(--orb3),transparent 65%)}
+h1{font-weight:600;letter-spacing:-.02em}
+h2,h3{font-weight:600;letter-spacing:-.01em}
+.card,nav{background:linear-gradient(165deg,var(--glass2),var(--glass) 55%);border:1px solid var(--line);border-top-color:var(--edge);box-shadow:var(--shade);-webkit-backdrop-filter:blur(30px) saturate(130%);backdrop-filter:blur(30px) saturate(130%)}
+.card{border-radius:24px;padding:18px}
+.card .card{border-radius:18px;padding:14px;box-shadow:none}
+.card:has(>button.pri){background:radial-gradient(95% 70% at 72% 108%,rgba(255,70,12,.58),transparent 70%),linear-gradient(165deg,var(--glass2),var(--glass) 55%)}
+.tile{position:relative;overflow:hidden;background:var(--glass);border-color:var(--line);border-top-color:var(--edge);border-radius:16px;padding:10px 12px 18px}
+.tile::after{content:"";position:absolute;left:12px;right:12px;bottom:6px;height:7px;background:repeating-linear-gradient(90deg,var(--tick) 0 2px,transparent 2px 6px);pointer-events:none}
+.tile::before{content:"";position:absolute;left:12px;bottom:6px;width:20px;height:7px;background:repeating-linear-gradient(90deg,var(--acc) 0 2px,transparent 2px 6px);z-index:1;pointer-events:none}
+.tile.card{border-radius:20px}
+.tile b,.single b,.target{font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tile b{font-size:1.9rem}
+button:where(:not(.d,.head)){border-radius:14px;background:var(--glass2);border-color:var(--line);border-top-color:var(--edge);box-shadow:none;font-weight:600;transition:transform .12s ease,filter .12s ease}
+button:where(:not(.d,.head)):active:not(:disabled){transform:scale(.97)}
+button:where(:not(.d,.head)):hover:not(:disabled){filter:brightness(1.14)}
+button.pri,button.on{background:linear-gradient(180deg,#ff6a2b,#f03d05);border-color:rgba(255,170,130,.6);color:#fff;box-shadow:inset 0 1px 6px rgba(255,200,170,.55),0 8px 24px rgba(255,70,12,.38)}
+:focus-visible{outline-color:var(--acc)}
+input,select,textarea{background:var(--field);border-color:var(--line);border-radius:12px}
+select option{background:#1a272d;color:#f4f7f8}
+nav{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;border-radius:22px;padding:5px}
+nav button,nav button:where(:not(.d,.head)){background:none;border:1px solid transparent;box-shadow:none;border-radius:16px}
+nav button[aria-current]{color:#fff;background:linear-gradient(180deg,#ff6a2b,#f03d05);border-color:rgba(255,170,130,.6);box-shadow:0 6px 18px rgba(255,70,12,.4)}
+#timer{left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;border-radius:22px;color:#fff;background:rgba(22,36,42,.82);border:1px solid rgba(255,255,255,.18);box-shadow:var(--shade);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
+#timer.over{background:rgba(31,140,80,.85)}
+.cal button.mix,.cal button.mixb{text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 3px var(--bg)}
+.cue{border-left:0;padding:14px 16px;border-radius:16px;background:linear-gradient(120deg,rgba(255,77,18,.30),rgba(255,77,18,.06) 70%)}
+.single{border-radius:16px;background:var(--glass)}
+@media (prefers-reduced-motion:reduce){button{transition:none!important}}
+</style>
+<style id="features">
+/* ferie, supplementi, bucket list, figure animate, ordine dei blocchi su telefono */
+.cal button.vac{background:rgba(43,179,163,.22);border:2px solid #2bb3a3;color:var(--ink);font-weight:600}
+.chk{width:42px;min-width:42px;padding:0;font-size:18px}
+.supp{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center}
+.hist td,.hist th{text-align:center;padding:5px 3px}.hist td:first-child,.hist th:first-child{text-align:left}
+.dot{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:12px;line-height:1}
+.dot.y{background:var(--acc);color:#fff}.dot.n{border:1px solid var(--muted)}
+.item{border-top:1px solid var(--line);padding-top:8px;display:grid;gap:8px}
+.eg{display:grid;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;gap:10px;border-radius:16px;background:var(--glass);border:1px solid var(--line);padding:12px}
+.eg-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
+.eg-chip{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.eg svg{width:100%;max-width:320px;height:auto;justify-self:center}
+.eg-body{fill:var(--ink);stroke:none}.eg-far{opacity:.55}
+.eg-ghost{opacity:.22}
+.eg-hp{fill:var(--acc);stroke:none;opacity:.85}.eg-hs{fill:#f5b942;stroke:none;opacity:.7}
+.eg-eq{fill:var(--bg,#111);stroke:var(--acc);stroke-width:2}
+.eg-cb{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 3}
+.eg-sc{fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.eg-ar{fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round}.eg-ahp{fill:var(--acc)}
+.eg-arc{fill:none;stroke:#7dd3fc;stroke-width:1.4}.eg-ang{fill:#7dd3fc;font-size:7px;font-weight:700;paint-order:stroke;stroke:#0b1114;stroke-width:2.4px;stroke-linejoin:round}
+.eg-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px}
+.eg-sw{width:12px;height:12px;border-radius:4px;background:var(--ink)}.eg-sw.ghost{opacity:.25}.eg-sw.hp{background:var(--acc)}.eg-sw.hs{background:#f5b942}
+.eg-steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.eg-steps li{display:flex;gap:8px;align-items:flex-start}
+.eg-n{flex:none;width:20px;height:20px;border-radius:50%;background:var(--acc);color:#111;font-weight:700;font-size:12px;display:grid;place-items:center}
+.eg-m{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.eg-b{font-size:12px;padding:3px 10px;border-radius:99px;font-weight:600}
+.eg-b.p{background:var(--acc);color:#111}.eg-b.s{background:rgba(245,185,66,.18);color:#f5b942;border:1px solid rgba(245,185,66,.5)}
+input.pre{color:var(--muted)}
+nav button{font-size:14px;padding:8px 2px}
+@media (max-width:759px){.cols{display:contents}.m-lang{order:0}.m-h1{order:1}.o3{order:2}.m-phrase{order:3}.m-week{order:4}.m-work{order:5}.o2{order:6}.o4{order:7}}
+</style>
+</head>
+<body>
+<div id="banner" role="status"></div>
+<main id="app"></main>
+<div id="timer" role="timer"><span id="tlabel">Recupero</span><b id="tval">0:00</b><button class="sm" data-a="tadd">+15s</button><button class="sm" data-a="tstop">Chiudi</button></div>
+<nav id="nav"></nav>
+<script id="i18n">
+/* Traduzione inglese applicata al testo mostrato. I dati salvati restano in italiano. */
+const DICT=new Map(`
+Oggi|Today
+Domani|Tomorrow
+Allena|Train
+Cibo|Food
+Corpo|Body
+Progressi|Progress
+Schede|Plans
+Dom|Sun
+Lun|Mon
+Mar|Tue
+Mer|Wed
+Gio|Thu
+Ven|Fri
+Sab|Sat
+Questa settimana|This week
+palestra|gym
+kcal nel menu|kcal in menu
+proteine|protein
+Recupero|Make-up
+Riposo|Rest
+Vai|Go
+Chiudi|Close
+Spostato per il turno di lavoro|Moved because of your work shift
+Apri allenamento|Open workout
+Segna Muay Thai di oggi|Log today's Muay Thai
+Muay Thai di oggi segnata ✓|Today's Muay Thai logged ✓
+Turni non ancora letti dal calendario|Shifts not read from the calendar yet
+Google Calendar non raggiungibile: uso gli ultimi turni salvati.|Google Calendar unreachable: using the last saved shifts.
+Presenze|Attendance
+presenze|present
+assenze|absent
+costanza|consistency
+Tutto segnato.|All logged.
+C'ero|I was there
+Salto|Skip
+Presente|Present
+Assente|Absent
+Non segnato|Not logged
+Togli|Remove
+Conferma|Confirm
+Conferma: cancella anche le serie|Confirm: sets will be deleted too
+Registra serie|Log sets
+Quale allenamento in palestra|Which gym workout
+riposo|rest day
+Giustificate|Excused
+Non giustificate|Unexcused
+Salva assenza|Save absence
+Scegli un motivo.|Pick a reason.
+Lavoro|Work
+Studio urgente|Urgent study
+Infortunio grave|Serious injury
+Stanchezza|Tiredness
+Malattia|Illness
+Poca voglia|Low motivation
+Altro|Other
+Studio o esami|Study or exams
+Dolore o infortunio|Pain or injury
+Tutto fatto|All done
+Uno su due|One of two
+Entrambe in programma|Both scheduled
+Assenza giustificata|Excused absence
+Assenza non giustificata|Unexcused absence
+Assenza non giustificata o non segnata|Unexcused or not logged
+Palestra|Gym
+Palestra non giustificata, Muay Thai giustificata|Gym unexcused, Muay Thai excused
+Muay Thai non giustificata, palestra giustificata|Muay Thai unexcused, gym excused
+Tocca un giorno per segnare o cambiare la presenza.|Tap a day to log or change attendance.
+Legenda del calendario|Calendar legend
+Mese precedente|Previous month
+Mese successivo|Next month
+Muscoli allenati questa settimana|Muscles trained this week
+Serie fatte (arancione) rispetto a quelle in scheda (grigio).|Sets done (orange) against planned sets (grey).
+Petto|Chest
+Schiena|Back
+Spalle|Shoulders
+Bicipiti|Biceps
+Tricipiti|Triceps
+Quadricipiti|Quads
+Femorali e glutei|Hamstrings and glutes
+Polpacci e tibiali|Calves and shins
+Core e collo|Core and neck
+Petto e braccia|Chest and arms
+Gambe forza|Leg strength
+Schiena e spalle|Back and shoulders
+Gambe e potenza|Legs and power
+Stasera hai Muay Thai: tieni 2 ripetizioni di margine.|Muay Thai tonight: keep 2 reps in reserve.
+Data|Date
+Riscaldamento, 10 min|Warm-up, 10 min
+Stretching, 8 min|Stretching, 8 min
+5 min vogatore o corda|5 min rower or jump rope
+Elastico: aperture e rotazioni esterne 2×15|Band pull-aparts and external rotations 2×15
+Flessioni scapolari 2×10|Scapular push-ups 2×10
+2-3 serie di avvicinamento al primo esercizio|2-3 ramp-up sets for the first exercise
+5 min cyclette|5 min stationary bike
+Ponte glutei 2×12|Glute bridge 2×12
+Squat a corpo libero 2×10|Bodyweight squat 2×10
+Equilibrio su una gamba 2×30 s, destra e sinistra|Single-leg balance 2×30 s, right and left
+Petto allo stipite 40 s per lato|Doorway chest stretch 40 s per side
+Dorsali in sospensione 40 s|Dead hang lat stretch 40 s
+Tricipiti e bicipiti 30 s|Triceps and biceps 30 s
+Respirazione lenta 1 min|Slow breathing 1 min
+Flessori dell'anca 45 s per lato|Hip flexors 45 s per side
+Femorali 45 s per lato|Hamstrings 45 s per side
+Quadricipiti 45 s per lato|Quads 45 s per side
+Polpacci 30 s per lato|Calves 30 s per side
+Peso consigliato|Suggested weight
+Peso consigliato (per manubrio)|Suggested weight (per dumbbell)
+corpo libero|bodyweight
+da trovare|to be found
+Avvia timer|Start timer
+Prima volta: corpo libero, lascia 2 ripetizioni di margine.|First time: bodyweight, leave 2 reps in reserve.
+Prima volta: sali a piccoli passi finché ti restano 2-3 ripetizioni di margine.|First time: go up in small steps until you have 2-3 reps left in reserve.
+Hai segnato dolore: scendi. Se torna, salta l'esercizio e senti il fisio.|You logged pain: go lighter. If it returns, skip the exercise and see your physio.
+Obiettivo raggiunto: rallenta la discesa.|Target reached: slow down the lowering phase.
+Stesso carico, punta a una ripetizione in più.|Same weight, aim for one more rep.
+solo barra|bar only
+Variante|Variation
+Evita:|Avoid:
+Modifica testi e incremento|Edit text and increment
+Nome|Name
+Immagine mentale|Mental cue
+Forma, un punto per riga|Form, one point per line
+Errore da evitare|Mistake to avoid
+Incremento in kg|Increment in kg
+Salva esercizio|Save exercise
+Annulla|Cancel
+Ginocchio destro: fermati se senti dolore, instabilità o gonfiore.|Right knee: stop if you feel pain, instability or swelling.
+Com'era?|How was it?
+facile|easy
+giusto|right
+duro|hard
+dolore|pain
+Termina allenamento|Finish workout
+Allenamento salvato ✓|Workout saved ✓
+Menu di oggi|Today's menu
+Valori stimati. Se in 3 settimane il peso scende, aggiungi un panino al giorno. Se sale più di 0,5 kg a settimana, riduci lo spuntino.|Estimated values. If your weight drops over 3 weeks, add a sandwich a day. If it rises more than 0.5 kg a week, shrink the snack.
+Prima della palestra|Before the gym
+Colazione dopo la palestra|Breakfast after the gym
+Pranzo|Lunch
+Spuntino|Snack
+Cena|Dinner
+Cambia|Swap
+Non mi piace|I don't like it
+Nuova idea da Claude|New idea from Claude
+Ci penso…|Thinking…
+Nessuna proposta questa volta. Riprova tra poco.|No suggestion this time. Try again shortly.
+Hai escluso tutto: rimetti un piatto qui sotto.|You excluded everything: restore a dish below.
+Weekend: un'ora di cucina|Weekend: one hour of cooking
+Cuoci circa 900 g di pollo per panini e cene|Cook about 900 g of chicken for sandwiches and dinners
+Metà in frigo, metà in freezer|Half in the fridge, half in the freezer
+Fette biscottate e marmellata|Rusks and jam
+Haribo e caffè|Haribo and coffee
+Circa 30 minuti prima, o prima del Muay Thai.|About 30 minutes before, or before Muay Thai.
+Bagel prosciutto e formaggio con latte|Ham and cheese bagel with milk
+Panini prosciutto e formaggio|Ham and cheese sandwiches
+Panini pollo arrosto e insalata|Roast chicken sandwiches
+Pane, formaggio e latte|Bread, cheese and milk
+Pollo al pomodoro con riso|Tomato chicken with rice
+Gnocchi, macinato e spinaci|Gnocchi, mince and spinach
+Pasta con pollo e verdure|Chicken and vegetable pasta
+Pollo cotto la domenica.|Cook the chicken on Sunday.
+Pollo già cotto, il resto in padella.|Pre-cooked chicken, the rest in a pan.
+macinato misto|mixed mince
+2 porzioni in frigo, 2 in freezer|2 portions in the fridge, 2 in the freezer
+Fette biscottate e miele|Rusks and honey
+Toast prosciutto e formaggio con latte|Ham and cheese toast with milk
+Bagel al salmone e latte|Salmon bagel and milk
+Pollo al curry con riso|Chicken curry with rice
+Wrap di manzo e verdure|Beef and vegetable wraps
+In padella, 3 minuti per lato.|In a pan, 3 minutes per side.
+fette biscottate|rusks
+prosciutto cotto|cooked ham
+salmone affumicato|smoked salmon
+formaggio spalmabile|cream cheese
+latte di cocco light|light coconut milk
+macinato di manzo magro|lean beef mince
+Panini tonno e uova|Tuna and egg sandwiches
+Panini tacchino e hummus|Turkey and hummus sandwiches
+Panini prosciutto e mozzarella|Ham and mozzarella sandwiches
+affettato di tacchino|turkey slices
+2 porzioni in frigo (lun, mar), 2 in freezer (gio, ven)|2 portions in the fridge (Mon, Tue), 2 in the freezer (Thu, Fri)
+6 uova sode|6 boiled eggs
+Spesa per 7 giorni|Shopping for 7 days
+Mostra lista|Show list
+Nascondi lista|Hide list
+Per spendere poco: marca del supermercato, verdure e pesce surgelati, formati grandi di avena e riso.|To save money: store brands, frozen vegetables and fish, large packs of oats and rice.
+Piatti esclusi|Excluded dishes
+Banana e caffè|Banana and coffee
+Pane e marmellata|Bread and jam
+Stroopwafel e banana|Stroopwafel and banana
+Overnight oats con kwark|Overnight oats with kwark
+Frullato avena e latte|Oat and milk shake
+Panini con uova|Egg sandwiches
+Kwark, muesli e frutta|Kwark, muesli and fruit
+Riso, tonno e verdure|Rice, tuna and vegetables
+Panini pollo e formaggio|Chicken and cheese sandwiches
+Wrap con hummus e pollo|Chicken hummus wraps
+Pollo e riso del weekend|Weekend chicken and rice
+Kwark e banana|Kwark and banana
+Panino al burro di arachidi e latte|Peanut butter sandwich and milk
+Uova sode e frutta|Boiled eggs and fruit
+Cottage cheese e cracker|Cottage cheese and crackers
+Pasta tonno e pomodoro|Tuna tomato pasta
+Chili di tacchino|Turkey chili
+Frittata, patate e verdure|Frittata, potatoes and vegetables
+Noodles saltati con pollo|Chicken stir-fried noodles
+Gnocchi e salmone surgelato|Gnocchi and frozen salmon
+La sera prima in un barattolo, lo porti a lezione.|Prep in a jar the night before and take it to class.
+Mini blender, anche in due giri.|Mini blender, in two batches if needed.
+Una padella.|One pan.
+Solo microonde.|Microwave only.
+Da portare via.|Easy to take with you.
+Scaldi la porzione già pronta.|Reheat the ready portion.
+Lessa le uova la domenica.|Boil the eggs on Sunday.
+Una pentola e una padella.|One pot and one pan.
+Una pentola nel weekend, poi microonde.|One pot at the weekend, then microwave.
+Patate al microonde, poi in padella.|Microwave the potatoes, then pan-fry.
+Una sola padella.|Just one pan.
+banane|bananas
+pane integrale|wholemeal bread
+marmellata|jam
+avena|oats
+latte|milk
+burro di arachidi|peanut butter
+uova|eggs
+frutta di stagione|seasonal fruit
+frutta surgelata|frozen fruit
+miele|honey
+riso da microonde|microwave rice
+tonno in scatola|canned tuna
+verdure surgelate|frozen vegetables
+olio d'oliva|olive oil
+affettato di pollo|chicken slices
+formaggio a fette|sliced cheese
+insalata in busta|bagged salad
+petto di pollo|chicken breast
+riso|rice
+passata di pomodoro|tomato passata
+macinato di tacchino|turkey mince
+fagioli rossi in scatola|canned kidney beans
+patate|potatoes
+salsa di soia|soy sauce
+salmone surgelato|frozen salmon
+spinaci surgelati|frozen spinach
+pz|pcs
+fette|slices
+Il mio corpo|My body
+Nessuna misura|No measurement
+Andamento|Trend
+Valore|Value
+Nuova pesata|New weigh-in
+Screenshot di smartfit: i valori vengono letti da Claude|smartfit screenshot: Claude reads the values
+Salva pesata|Save weigh-in
+Inserisci almeno il peso.|Enter at least your weight.
+Pesata salvata.|Weigh-in saved.
+Leggo lo screenshot…|Reading the screenshot…
+Controlla i valori e la data, poi premi Salva pesata.|Check values and date, then press Save weigh-in.
+Lettura non riuscita. Inserisci i valori a mano.|Reading failed. Enter the values by hand.
+Peso|Weight
+Grasso|Body fat
+Massa grassa|Fat mass
+Massa magra|Lean mass
+Massa muscolare|Muscle mass
+Acqua|Water
+Grasso viscerale|Visceral fat
+Metabolismo basale|Basal metabolism
+Proteine|Protein
+Massa ossea|Bone mass
+Battito|Heart rate
+Foto progressi|Progress photos
+Fronte|Front
+Lato|Side
+Posa|Pose
+Carica foto|Upload photo
+Elimina foto|Delete photo
+Stessa luce, stessa ora e stessa posa, ogni 2-4 settimane.|Same light, time and pose, every 2-4 weeks.
+Il caricamento foto non è disponibile in questa vista.|Photo upload is not available in this view.
+Carico la foto…|Uploading photo…
+Foto non caricata. Riprova con un JPG o PNG.|Photo not uploaded. Try a JPG or PNG.
+In arrivo dopo Natale. Questa pagina non può leggere l'app Salute: valuteremo l'import di un export o un'app iOS.|Coming after Christmas. This page cannot read the Health app: we will look at importing an export or an iOS app.
+Andamento generale|Overall trend
+Ultime 12 settimane, un punto per settimana.|Last 12 weeks, one point per week.
+Forza media, variazione|Average strength, change
+Volume sollevato|Volume lifted
+Peso corporeo|Body weight
+Ancora nessun dato.|No data yet.
+Massimale stimato|Estimated 1RM
+Ripetizioni migliori|Best reps
+Esercizio|Exercise
+Record personali|Personal records
+1RM stim.|Est. 1RM
+I record compaiono dopo la prima serie segnata.|Records appear after your first logged set.
+Cronologia|History
+Nessun allenamento ancora.|No workouts yet.
+Elimina|Delete
+Conferma elimina|Confirm delete
+Giorno|Day
+Serie|Sets
+Rip min|Min reps
+Rip max|Max reps
+Recupero s|Rest s
+Sposta su|Move up
+Aggiungi dalla libreria|Add from library
+Scegli…|Choose…
+Oppure scrivi un esercizio nuovo|Or type a new exercise
+Nuovo esercizio|New exercise
+Aggiungi|Add
+Anteprima: i dati non vengono salvati.|Preview: data is not saved.
+Accedi a Claude per salvare i tuoi dati. Ora non vengono salvati.|Sign in to Claude to save your data. Nothing is saved now.
+I dati non si caricano. Controlla la connessione.|Data is not loading. Check your connection.
+Hai lavorato, non hai mollato. Guarda la settimana e scegli adesso quando recuperare.|You worked, you didn't quit. Look at your week and decide now when to make it up.
+Gli esami hanno la precedenza. Anche 30 minuti con i primi due esercizi tengono viva l'abitudine.|Exams come first. Even 30 minutes on the first two exercises keeps the habit alive.
+Ascoltare il corpo conta. Stanotte punta a 8 ore e alla prossima riparti con la prima serie: il resto viene.|Listening to your body matters. Aim for 8 hours tonight, next time just start the first set.
+Da malato si recupera, non si spinge. Bevi, mangia e torna quando stai bene, con carichi un po' più leggeri.|When sick you recover, you don't push. Drink, eat and come back when well, a bit lighter.
+Hai fatto bene a fermarti. Se riguarda il ginocchio, c'è gonfiore o instabilità, senti il fisio prima di riprendere.|You were right to stop. If it's the knee, with swelling or instability, see your physio before restarting.
+Capita a tutti. La prossima volta prometti solo il riscaldamento: spesso basta per fare tutto.|It happens to everyone. Next time promise only the warm-up: often that is enough to do it all.
+Una seduta saltata non cancella il lavoro fatto. Conta la prossima.|One missed session doesn't erase your work. The next one counts.
+Presente. Un altro mattone messo.|Present. Another brick laid.
+Ti sei presentato, ed è la parte più difficile.|You showed up, and that is the hardest part.
+Bel lavoro. Il te di tra sei mesi ringrazia.|Nice work. You in six months says thanks.
+Costanza batte motivazione, e oggi l'hai dimostrato.|Consistency beats motivation, and today you proved it.
+Fatto. Ora mangia bene e dormi: i muscoli crescono lì.|Done. Now eat well and sleep: that is where muscle grows.
+Grande. Il ginocchio e il resto stanno tornando forti, una seduta alla volta.|Great. The knee and the rest are getting strong again, one session at a time.
+Panca piana|Bench press
+Scapole chiuse e basse, piedi piantati|Shoulder blades back and down, feet planted
+Bilanciere verso lo sterno basso, polsi dritti|Bar to the lower chest, wrists straight
+Gomiti a circa 45-70° dal busto|Elbows about 45-70° from the torso
+Immagina di piegare la sbarra in due. Poi spingi te stesso lontano dal bilanciere, dentro la panca.|Imagine bending the bar in half. Then push yourself away from the bar, into the bench.
+Rimbalzo sul petto o sedere che si stacca.|Bouncing off the chest or hips lifting.
+Panca inclinata manubri|Incline dumbbell press
+Inclinazione 30°|30° incline
+Scendi fino a sentire il petto allungato|Lower until you feel the chest stretch
+Scapole ferme sulla panca|Shoulder blades still on the bench
+Porta i bicipiti uno verso l'altro, come per abbracciare un tronco.|Bring your biceps toward each other, like hugging a tree trunk.
+Panca troppo inclinata: lavorano le spalle.|Bench too steep: shoulders take over.
+Spalle lontane dalle orecchie|Shoulders away from the ears
+Busto leggermente avanti|Torso slightly forward
+Scendi finché le spalle restano comode|Go down only as far as the shoulders stay comfortable
+Spingi le parallele verso il pavimento, come per uscire da una piscina.|Push the bars toward the floor, like climbing out of a pool.
+Spalle che ruotano in avanti in basso.|Shoulders rolling forward at the bottom.
+Croci ai cavi|Cable fly
+Gomiti appena piegati e fissi|Elbows slightly bent and fixed
+Petto alto|Chest up
+Un secondo di stretta al centro|One-second squeeze in the middle
+Immagina di abbracciare un albero enorme.|Imagine hugging a huge tree.
+Trasformare il movimento in una spinta.|Turning it into a press.
+Curl bilanciere EZ|EZ bar curl
+Gomiti fermi vicino ai fianchi|Elbows still by your sides
+Glutei e addome contratti|Glutes and abs tight
+Discesa in 2-3 secondi|Lower in 2-3 seconds
+I gomiti sono inchiodati: ruota solo l'avambraccio.|Elbows are nailed down: only the forearm moves.
+Slancio con la schiena.|Swinging with the back.
+Pushdown tricipiti|Triceps pushdown
+Gomiti stretti|Elbows tucked
+Distendi del tutto|Extend fully
+Busto fermo|Torso still
+Strappa la corda in due in fondo al movimento.|Rip the rope apart at the bottom.
+Gomiti che vanno avanti e indietro.|Elbows drifting back and forth.
+Curl su panca inclinata|Incline curl
+Panca a 45-60°|Bench at 45-60°
+Braccia dietro il busto|Arms behind the torso
+Allungamento completo|Full stretch
+Porta il mignolo verso il soffitto.|Drive your little finger to the ceiling.
+Spalle che salgono.|Shoulders shrugging up.
+Estensioni sopra la testa al cavo|Overhead cable extension
+Gomiti puntati avanti|Elbows pointing forward
+Scendi bene dietro la testa|Go well behind the head
+Costole giù|Ribs down
+Lancia le mani verso il muro di fronte, tenendo fermi i gomiti.|Throw your hands at the wall ahead, elbows still.
+Inarcare la schiena.|Arching the back.
+Piedi poco più larghi delle anche, punte leggermente fuori|Feet just wider than hips, toes slightly out
+Respira e blocca l'addome prima di scendere|Breathe and brace before going down
+Ginocchia in linea con le punte|Knees tracking the toes
+Avvita i piedi nel pavimento e siediti tra i talloni. In salita spingi la schiena contro il bilanciere.|Screw your feet into the floor and sit between your heels. Coming up, drive your back into the bar.
+Spostare il peso sulla gamba sinistra per proteggere la destra.|Shifting to the left leg to protect the right.
+Stacco rumeno|Romanian deadlift
+Ginocchia morbide e quasi ferme|Soft, nearly still knees
+Bilanciere che sfiora le cosce|Bar brushing the thighs
+Schiena neutra|Neutral back
+Chiudi la portiera dell'auto con il sedere.|Close a car door with your backside.
+Scendere piegando la schiena.|Rounding the back on the way down.
+Bulgarian split squat (per gamba)|Bulgarian split squat (per leg)
+Parti sempre dalla gamba destra|Always start with the right leg
+Stessi chili e ripetizioni sulle due gambe|Same weight and reps on both legs
+Piede davanti tutto a terra|Whole front foot on the floor
+Scendi come un ascensore, dritto giù.|Go down like a lift, straight down.
+Ginocchio che cade verso l'interno.|Knee caving in.
+Leg curl seduto|Seated leg curl
+Schiena aderente|Back against the pad
+Allunga fino in fondo|Stretch all the way
+Ritorno lento|Slow return
+Porta i talloni sotto la sedia e tienili lì un istante.|Pull your heels under the seat and hold a moment.
+Sollevare il bacino.|Lifting the hips.
+Leg extension a una gamba|Single-leg extension
+Perno allineato al ginocchio|Pivot aligned with the knee
+Salita controllata, pausa in alto|Controlled lift, pause at the top
+Discesa in 3 secondi|Lower in 3 seconds
+Tira la rotula verso l'anca stringendo il quadricipite.|Pull the kneecap toward the hip by squeezing the quad.
+Calciare il peso.|Kicking the weight.
+Calf raise in piedi|Standing calf raise
+Pausa in basso|Pause at the bottom
+Salita completa sull'alluce|Rise fully onto the big toe
+Ginocchia quasi tese|Knees almost straight
+Spia oltre un muro troppo alto.|Peek over a wall that is too tall.
+Rimbalzare.|Bouncing.
+Pallof press (per lato)|Pallof press (per side)
+Di lato al cavo|Side-on to the cable
+Costole giù, glutei stretti|Ribs down, glutes tight
+Distendi e tieni 2 secondi|Extend and hold 2 seconds
+Qualcuno vuole farti girare: non glielo permetti.|Someone wants to twist you: don't let them.
+Bacino che ruota.|Hips rotating.
+Trazioni|Pull-ups
+Parti da braccia tese|Start from straight arms
+Scapole giù prima di tirare|Shoulder blades down before pulling
+Mento oltre la sbarra|Chin over the bar
+Infila i gomiti nelle tasche posteriori.|Put your elbows in your back pockets.
+Mezze ripetizioni.|Half reps.
+Glutei e addome duri|Glutes and abs hard
+Avambracci verticali|Forearms vertical
+Testa che passa avanti in alto|Head moves through at the top
+Infila la testa nella finestra che si apre tra le braccia.|Push your head through the window between your arms.
+Inarcare la lombare.|Arching the lower back.
+Rematore con petto appoggiato|Chest-supported row
+Petto incollato alla panca|Chest glued to the bench
+Tira verso i fianchi|Pull toward the hips
+Allunga in basso|Stretch at the bottom
+Le mani sono ganci: sono i gomiti a tirare.|Hands are hooks: the elbows do the pulling.
+Alzare il petto dalla panca.|Lifting the chest off the bench.
+Lat machine presa neutra|Neutral-grip lat pulldown
+Barra verso il petto alto|Bar to the upper chest
+Risalita controllata|Controlled return
+Schiaccia un'arancia sotto ogni ascella.|Crush an orange under each armpit.
+Buttarsi indietro.|Throwing yourself back.
+Alzate laterali|Lateral raise
+Gomiti morbidi|Soft elbows
+Sali fino alle spalle|Raise to shoulder height
+Niente slancio|No swinging
+Spingi i manubri verso le pareti, lontano, non in alto.|Push the dumbbells out to the walls, not up.
+Trapezio che fa tutto.|Traps doing all the work.
+Petto appoggiato|Chest supported
+Braccia all'altezza spalle|Arms at shoulder height
+Pausa dietro|Pause at the back
+Disegna il cerchio più largo possibile.|Draw the widest circle you can.
+Troppo peso e scatti.|Too heavy and jerky.
+Pollici in alto|Thumbs up
+Gomiti fermi|Elbows still
+Discesa lenta|Slow lowering
+Martella al rallentatore.|Hammer in slow motion.
+Oscillare.|Swaying.
+Collo: flesso-estensioni con disco|Neck flexion-extension with plate
+Su panca, carico leggero|On a bench, light load
+Movimento lento|Slow movement
+Aiuta ad assorbire i colpi|Helps absorb strikes
+Di' sì con la testa, al rallentatore.|Nod yes in slow motion.
+Carico pesante o scatti.|Heavy load or jerks.
+Box medio, atterra morbido|Medium box, land softly
+Scendi con un passo, senza saltare giù|Step down, don't jump down
+Poche ripetizioni, massima qualità|Few reps, top quality
+Atterra come un gatto: non si deve sentire.|Land like a cat: no sound.
+Ginocchia all'interno in atterraggio.|Knees caving on landing.
+Stacco con trap bar|Trap bar deadlift
+Anche tra ginocchia e spalle|Hips between knees and shoulders
+Braccia tese, togli il gioco dalla barra|Arms straight, take the slack out
+Chiudi con i glutei|Finish with the glutes
+Non tirare su la barra: spingi via il pianeta.|Don't pull the bar up: push the planet away.
+Sedere che sale prima delle spalle.|Hips rising before shoulders.
+Scapole sul bordo della panca|Shoulder blades on the bench edge
+Mento al petto|Chin tucked
+Un secondo di blocco in alto|One-second lock at the top
+Schiaccia una moneta tra i glutei.|Squeeze a coin between your glutes.
+Spingere con la lombare.|Pushing with the lower back.
+Affondi indietro (per gamba)|Reverse lunge (per leg)
+Passo lungo|Long step
+Peso sul tallone davanti|Weight on the front heel
+La gamba davanti ti tira su, quella dietro è solo un appoggio.|The front leg pulls you up, the back one only balances.
+Spingere con il piede dietro.|Pushing off the back foot.
+Caviglie bloccate|Ankles locked
+Linea dritta ginocchia-spalle|Straight line from knees to shoulders
+Frena la caduta, aiutati con le mani per risalire|Brake the fall, use your hands to get back up
+Sei un albero che cade il più lentamente possibile.|You are a tree falling as slowly as possible.
+Piegarsi alle anche.|Bending at the hips.
+Leg raise alla sbarra|Hanging leg raise
+Parti fermo|Start still
+Arrotola il bacino|Curl the pelvis
+Discesa controllata|Controlled lowering
+Porta la fibbia della cintura al mento.|Bring your belt buckle to your chin.
+Dondolare.|Swinging.
+Schiena al muro|Back against the wall
+Punte in alto il più possibile|Toes up as high as possible
+Lento|Slow
+Tira le punte verso le ginocchia.|Pull your toes to your knees.
+Piegare le anche.|Bending the hips.
+Movimento controllato in tutta l'escursione|Controlled full range of motion
+Discesa in 2 secondi|Lower in 2 seconds
+Panca piana manubri|Dumbbell bench press
+Stringi i manubri uno verso l'altro senza farli toccare.|Squeeze the dumbbells together without touching.
+Gomiti larghi a 90°.|Elbows flared at 90°.
+Chest press alla macchina|Machine chest press
+Spingi lo schienale lontano da te.|Push the backrest away from you.
+Scapole che si staccano.|Shoulder blades lifting off.
+Panca inclinata al multipower|Smith machine incline press
+Piega la barra come a chiudere il petto.|Bend the bar as if closing your chest.
+Barra verso il collo.|Bar drifting to the neck.
+Panca presa stretta|Close-grip bench press
+Spingi il soffitto con i tricipiti.|Push the ceiling with your triceps.
+Presa così stretta da piegare i polsi.|Grip so narrow the wrists bend.
+Porta i gomiti a darsi un bacio.|Make your elbows kiss.
+Spalle in avanti.|Shoulders rolling forward.
+Curl manubri alternato|Alternating dumbbell curl
+Gira il mignolo verso la spalla.|Turn your little finger to the shoulder.
+Curl al cavo|Cable curl
+Il cavo ti tira giù: resisti per 3 secondi.|The cable pulls you down: resist for 3 seconds.
+Gomiti che avanzano.|Elbows creeping forward.
+French press con EZ|EZ bar skull crusher
+La barra va dietro la fronte, i gomiti restano al loro posto.|Bar goes behind the forehead, elbows stay put.
+Gomiti che si aprono.|Elbows flaring.
+Gomiti alti, come per mostrare le maniche.|Elbows high, like showing your sleeves.
+Gomiti che cadono.|Elbows dropping.
+Spingi la pedana con tutto il piede.|Push the platform with the whole foot.
+Talloni che si alzano.|Heels lifting.
+Spingi il muro lontano, senza chiudere di scatto le ginocchia.|Push the wall away without snapping the knees.
+Bacino che si stacca.|Hips lifting off.
+Stacco rumeno manubri|Dumbbell Romanian deadlift
+Chiudi la portiera con il sedere.|Close the door with your backside.
+Schiena curva.|Rounded back.
+Leg curl sdraiato|Lying leg curl
+Talloni ai glutei, bacino incollato.|Heels to glutes, hips glued down.
+Step-up (per gamba)|Step-up (per leg)
+Sali spingendo solo con la gamba sopra.|Rise using only the top leg.
+Spinta con la gamba a terra.|Pushing with the floor leg.
+Calf raise seduto|Seated calf raise
+Alza le ginocchia verso il soffitto con le punte.|Lift your knees to the ceiling with your toes.
+Plank (ripetizioni = secondi diviso 3)|Plank (reps = seconds divided by 3)
+Tira i gomiti verso i piedi.|Pull your elbows toward your feet.
+Lombare che cede.|Lower back sagging.
+Porta il petto alla sbarra.|Bring your chest to the bar.
+Trazioni assistite|Assisted pull-ups
+Gomiti nelle tasche posteriori.|Elbows into back pockets.
+Farsi spingere su dalla macchina.|Letting the machine lift you.
+Lento avanti manubri|Dumbbell shoulder press
+Spingi in alto e leggermente dentro.|Press up and slightly in.
+Shoulder press alla macchina|Machine shoulder press
+Spingi il sedile nel pavimento.|Drive the seat into the floor.
+Spalle alle orecchie.|Shoulders to the ears.
+Pulley basso|Seated cable row
+Petto fiero, gomiti dietro la schiena.|Proud chest, elbows behind your back.
+Dondolare col busto.|Rocking the torso.
+Rematore bilanciere|Barbell row
+Tira la barra nell'ombelico.|Pull the bar into your navel.
+Busto che si alza.|Torso rising.
+Alzate laterali al cavo|Cable lateral raise
+Lancia la mano verso la parete.|Reach your hand to the wall.
+Trapezio che tira.|Traps taking over.
+Mostra i bicipiti a chi hai davanti.|Show your biceps to whoever is in front.
+Gomiti bassi.|Elbows too low.
+Ponte glutei alla macchina|Machine glute bridge
+Crunch al cavo|Cable crunch
+Arrotola le costole verso il bacino.|Curl your ribs toward your hips.
+Tirare con le braccia.|Pulling with the arms.
+Ferie|Time off
+ferie|time off
+Ferie e stop|Time off and breaks
+Ferie o stop|Time off or breaks
+giorno escluso dal calcolo|day excluded from the stats
+passata|past
+in arrivo|upcoming
+in corso|ongoing
+I giorni di ferie sono esclusi dal calcolo: non contano come assenze, non creano recuperi o sedute arretrate e riducono il target settimanale. Se ti alleni comunque, la presenza viene contata. Restano tracciati qui sotto, a parte.|Time-off days are left out of the stats: they don't count as absences, create no make-ups or overdue sessions, and lower the weekly target. If you train anyway, the attendance still counts. They stay tracked below, separately.
+Dal|From
+Al|To
+Nota (facoltativa)|Note (optional)
+Aggiungi ferie|Add time off
+Nessun periodo registrato.|No period recorded.
+Scegli le date.|Pick the dates.
+La data di fine è prima dell'inizio.|The end date is before the start date.
+Supplementi|Supplements
+Spunta quando li prendi. Azzera per ricominciare.|Tick them as you take them. Reset to start over.
+Segna tutti|Mark all
+Azzera oggi|Reset today
+Vitamina C|Vitamin C
+Vitamina D|Vitamin D
+Omega 3|Omega 3
+Vitamina B|Vitamin B
+Creatina|Creatine
+Potassio|Potassium
+Magnesio|Magnesium
+Proteine in polvere|Protein powder
+Prima di dormire|Before bed
+Solo il lunedì|Mondays only
+solo il lunedì|Mondays only
+Al bisogno per il target proteico|As needed to hit the protein target
+Non previsti oggi:|Not due today:
+Orario o momento|Time or moment
+es. 8:00 o dopo colazione|e.g. 8:00 or after breakfast
+Nota|Note
+Salva|Save
+Modifica orario e nota|Edit time and note
+Ultimi 7 giorni|Last 7 days
+preso|taken
+non preso|not taken
+Food Bucket List|Food Bucket List
+Piatti da provare o preparare in futuro.|Dishes to try or cook in the future.
+Nome del piatto|Dish name
+Priorità|Priority
+Alta|High
+Media|Medium
+Bassa|Low
+Da provare|To try
+Provati|Tried
+Tutti|All
+Provato|Tried
+Priorità alta|High priority
+Priorità media|Medium priority
+Priorità bassa|Low priority
+Cambia priorità|Change priority
+Aggiungi alla lista|Add to the list
+Aggiungi al menu|Add to the menu
+Nel menu|In the menu
+In quale pasto|Which meal
+Kcal stimate|Estimated kcal
+Proteine (g)|Protein (g)
+Nessun piatto in questa lista.|No dishes in this list.
+Scrivi il nome del piatto.|Write the dish name.
+Inserisci le kcal stimate.|Enter the estimated kcal.
+Mostra movimento|Show movement
+Nascondi movimento|Hide movement
+Animazione non ancora disponibile per questo esercizio. Segui i punti di forma qui sotto.|No animation for this exercise yet. Follow the form points below.
+Viaggio|Travel
+Setup|Setup
+Traiettoria|Path
+Controllo|Control
+Primari|Primary
+Secondari|Secondary
+Inizio|Start
+Fine|End
+Primario|Primary
+Secondario|Secondary
+Bilanciere|Barbell
+Manubri|Dumbbells
+Cavo|Cable
+Macchina|Machine
+Corpo libero|Bodyweight
+Panca|Bench
+Sbarra|Bar
+Gran dorsale|Lats
+Trapezio|Traps
+Romboidi|Rhomboids
+Avambracci|Forearms
+Deltoide anteriore|Front delt
+Deltoide laterale|Side delt
+Deltoide posteriore|Rear delt
+Pettorali|Pecs
+Glutei|Glutes
+Femorali|Hamstrings
+Polpacci|Calves
+Core|Core
+Lombari|Lower back
+Viaggiare è una pausa, non una mancanza. Se puoi, 20 minuti a corpo libero; altrimenti riparti alla prossima.|Travelling is a break, not a miss. If you can, 20 minutes of bodyweight work; otherwise restart next time.
+Infortunio|Injury
+Settimana di scarico|Deload week
+Tipo|Type
+Scarico|Deload
+serie dimezzate|half the sets
+Ferie, infortunio e viaggio sono esclusi dal calcolo: non contano come assenze, non creano recuperi o sedute arretrate e riducono il target settimanale. Se ti alleni comunque, la presenza viene contata. La settimana di scarico conta normalmente ma dimezza le serie e alleggerisce i carichi.|Time off, injury and travel are left out of the stats: they don't count as absences, create no make-ups or overdue sessions, and lower the weekly target. If you train anyway, the attendance still counts. A deload week counts normally but halves the sets and lightens the loads.
+Costanza = fatte / previste, senza ferie e giustificate|Consistency = done / planned, without time off and excused absences
+Settimana di scarico: metà serie, carichi più leggeri.|Deload week: half the sets, lighter loads.
+Settimana di scarico: carichi più leggeri.|Deload week: lighter loads.
+Rientro dopo uno stop: riparti più leggero.|Back after a break: restart lighter.
+Scrivi ripetizioni e peso prima di segnare la serie.|Enter reps and weight before logging the set.
+Nessuna serie segnata: spunta almeno una serie, oppure usa «Segna presente senza serie».|No sets logged: tick at least one set, or use "Mark present without sets".
+Segna presente senza serie|Mark present without sets
+Torna a oggi|Back to today
+Tecnica|Technique
+Legenda|Legend
+Carico per tutte le serie|Load for all sets
+kcal mangiate|kcal eaten
+proteine mangiate|protein eaten
+Mangiato|Eaten
+Ho mangiato altro|I ate something else
+Foto di quello che hai mangiato|Photo of what you ate
+Cosa hai mangiato|What did you eat
+Stima con Claude|Estimate with Claude
+Stimo…|Estimating…
+Kcal|Kcal
+Mangiato invece:|Eaten instead:
+Modifica|Edit
+Rimuovi|Remove
+Scrivi cosa hai mangiato o aggiungi una foto.|Write what you ate or add a photo.
+Inserisci le kcal, oppure usa «Stima con Claude».|Enter the kcal, or use "Estimate with Claude".
+Foto caricata: premi «Stima con Claude».|Photo uploaded: press "Estimate with Claude".
+Foto caricata.|Photo uploaded.
+Stima di Claude: controlla i valori e premi Salva.|Claude's estimate: check the values and press Save.
+Stima non riuscita. Inserisci kcal e proteine a mano.|Estimate failed. Enter kcal and protein by hand.
+Obiettivi|Targets
+Obiettivo kcal|Calorie target
+Obiettivo proteine (g)|Protein target (g)
+Salva obiettivi|Save targets
+Backup dati|Data backup
+Copia tutti i dati in un testo da conservare dove vuoi. Per ripristinare, incolla il testo e conferma: i dati con lo stesso id vengono sovrascritti.|Copy all your data as text to keep wherever you like. To restore, paste the text and confirm: data with the same id is overwritten.
+Copia backup|Copy backup
+Il backup compare qui|The backup appears here
+Testo del backup|Backup text
+Ripristina da testo|Restore from text
+Conferma ripristino|Confirm restore
+Backup pronto qui sotto: copialo a mano.|Backup ready below: copy it by hand.
+Backup copiato negli appunti.|Backup copied to the clipboard.
+Testo non valido: ripristino annullato.|Invalid text: restore cancelled.
+Google Calendar ha risposto senza eventi: tengo i turni salvati.|Google Calendar returned no events: keeping the saved shifts.
+Inserisci almeno un valore.|Enter at least one value.
+Vita|Waist
+Collo|Neck
+Torace|Chest
+Coscia dx|Right thigh
+Coscia sx|Left thigh
+Coscia dx − sx|Right − left thigh
+Altro|Other
+Non ho mangiato nulla|I ate nothing
+Lista spesa|Shopping list
+Picnic, menu 11-17/12. Spunta quello che hai preso, oppure cambialo.|Picnic, menu 11-17/12. Tick what you got, or swap it.
+Aggiungi alla spesa|Add to shopping
+Aggiunti da te|Added by you
+Originale|Original
+Altra scelta|Other choice
+Ingredienti per i prossimi 7 giorni|Ingredients for the next 7 days
+Scontrino|Receipt
+Foto dello scontrino|Receipt photo
+Totale €|Total €
+Salva scontrino|Save receipt
+Scrivi il totale.|Enter the total.
+Scontrino salvato.|Receipt saved.
+Leggo lo scontrino…|Reading the receipt…
+Controlla il totale e salva.|Check the total and save.
+Lettura non riuscita: scrivi il totale a mano.|Reading failed: type the total.
+Foto|Photo
+Macchina occupata?|Machine busy?
+Dolori e problemi|Pain and problems
+Es. polso sinistro durante le spinte|E.g. left wrist while pressing
+Commento sull'allenamento, per Claude|Workout comment, for Claude
+Stretching facoltativo, 4 min|Optional stretching, 4 min
+Resoconto|Summary
+serie fatte|sets done
+esercizi|exercises
+kg sollevati|kg lifted
+Chiedi un commento a Claude|Ask Claude for feedback
+Commento non riuscito. Riprova tra poco.|Feedback failed. Try again shortly.
+Lento avanti manubri (presa neutra)|Dumbbell shoulder press (neutral grip)
+Due cavi sulla stessa maniglia: metti il perno allo stesso peso sui due pacchi e segna il peso di un solo pacco.|Two cables on one handle: set both stacks to the same weight and log the weight of one stack.
+Palmi uno di fronte all'altro, polsi dritti|Palms facing each other, wrists straight
+Gomiti un po' davanti al busto|Elbows slightly in front of the torso
+Se il polso fa male, fermati e usa la macchina|If the wrist hurts, stop and use the machine
+Full body|Full body
+Extra, se hai tempo|Extra, if you have time
+Base 22 serie, extra in fondo se hai tempo. Di domenica non spingere al massimo sulle gambe.|22 base sets, extras at the end if you have time. On a Sunday, do not push your legs to the limit.
+Cambia esercizio|Change exercise
+Fallo più tardi|Do it later
+Rimetti al suo posto|Put it back
+Salta oggi|Skip today
+Alternative|Alternatives
+Stesso muscolo|Same muscle
+Vale solo per oggi. Il resto dell'allenamento si adatta da solo.|Today only. The rest of the workout adapts by itself.
+Allenamento adattato|Workout adapted
+Rimetti|Restore
+Piegamenti|Push-ups
+Spingi il pavimento lontano da te.|Push the floor away.
+Bacino che cede.|Hips sagging.
+Corpo in linea, glutei stretti|Body in a line, glutes tight
+Su pugni o maniglie se il polso dà fastidio|On fists or handles if the wrist bothers you
+Piegamenti con piedi rialzati|Feet-elevated push-ups
+Porta il petto verso il pavimento tra le mani.|Bring your chest to the floor between your hands.
+Testa che precede il petto.|Head leading the chest.
+Piedi su una sedia ferma o sul letto|Feet on a steady chair or the bed
+Scendi in 3 secondi|Lower in 3 seconds
+Piegamenti presa stretta|Close-grip push-ups
+I gomiti sfiorano le costole.|Elbows brush your ribs.
+Gomiti che si aprono.|Elbows flaring.
+Mani sotto il petto, larghe quanto il petto|Hands under the chest, chest width
+Appoggia le ginocchia se serve|Drop to your knees if needed
+Disegna un triangolo con la testa e le mani.|Draw a triangle with your head and hands.
+Gomiti larghi.|Elbows wide.
+Bacino alto, testa che scende davanti alle mani|Hips high, head lowers in front of your hands
+Rematore con zaino|Backpack row
+Porta lo zaino all'ombelico con i gomiti.|Bring the backpack to your navel with your elbows.
+Schiena che si arrotonda.|Back rounding.
+Zaino pieno di libri o bottiglie|Backpack filled with books or bottles
+Busto inclinato, schiena neutra|Torso hinged, neutral back
+Rematore alla porta con asciugamano|Towel door row
+Gomiti dietro, petto verso la porta.|Elbows back, chest to the door.
+Tirare con le braccia.|Pulling with the arms.
+Asciugamano ben fissato a una porta che regge il tuo peso|Towel firmly anchored to a door that holds your weight
+Più i piedi sono vicini alla porta, più è duro|The closer your feet to the door, the harder
+Y-T-W a terra|Prone Y-T-W
+Scrivi le tre lettere con le braccia.|Write the three letters with your arms.
+Inarcare la lombare.|Arching the lower back.
+A pancia in giù, pollici in alto|Face down, thumbs up
+1 ripetizione = Y, T e W|1 rep = Y, T and W
+Curl con zaino|Backpack curl
+Gomiti inchiodati ai fianchi.|Elbows nailed to your sides.
+Slancio.|Swinging.
+Tieni lo zaino dalla maniglia o dagli spallacci|Hold the backpack by the handle or straps
+Discesa in 3 secondi|Lower in 3 seconds
+Bulgarian split squat a casa (per gamba)|Home Bulgarian split squat (per leg)
+Scendi come un ascensore.|Go down like a lift.
+Ginocchio che cade dentro.|Knee caving in.
+Piede dietro su sedia ferma o letto|Back foot on a steady chair or the bed
+Parti dalla gamba destra, zaino se è facile|Start with the right leg, add the backpack if easy
+Affondi indietro a casa (per gamba)|Home reverse lunges (per leg)
+La gamba davanti ti tira su.|The front leg pulls you up.
+Spingere col piede dietro.|Pushing off the back foot.
+Passo lungo, peso sul tallone davanti|Long step, weight on the front heel
+Zaino se è facile|Add the backpack if easy
+Atterra come un gatto.|Land like a cat.
+Ginocchia dentro in atterraggio.|Knees caving on landing.
+Pausa tra una ripetizione e l'altra|Pause between reps
+Qualità, non velocità|Quality, not speed
+Stacco rumeno a una gamba (per gamba)|Single-leg Romanian deadlift (per leg)
+Chiudi la portiera con il sedere.|Close the door with your backside.
+Bacino che ruota.|Hips rotating.
+Ginocchio morbido, schiena neutra|Soft knee, neutral back
+Appoggio al muro se perdi l'equilibrio|Touch the wall if you lose balance
+Ponte glutei a una gamba (per gamba)|Single-leg glute bridge (per leg)
+Schiaccia una moneta tra i glutei.|Squeeze a coin between your glutes.
+Spingere con la lombare.|Pushing with the lower back.
+Spalle a terra o sul letto|Shoulders on the floor or bed
+Un secondo di blocco in alto|One-second lock at the top
+Calf raise a una gamba|Single-leg calf raise
+Spia oltre un muro alto.|Peek over a tall wall.
+Rimbalzare.|Bouncing.
+Su un gradino se c'è|On a step if there is one
+Pausa in basso|Pause at the bottom
+Schiaccia la lombare nel pavimento.|Press your lower back into the floor.
+Lombare che si stacca.|Lower back lifting.
+Braccio e gamba opposti|Opposite arm and leg
+Espira mentre allunghi|Breathe out as you extend
+Plank laterale (rip = secondi diviso 3, per lato)|Side plank (reps = seconds / 3, per side)
+Spingi il pavimento con l'avambraccio.|Push the floor with your forearm.
+Bacino che scende.|Hips dropping.
+Gomito sotto la spalla|Elbow under the shoulder
+Corpo in linea|Body in a line
+Shadow boxing (1 rip = round da 3 min)|Shadow boxing (1 rep = 3 min round)
+Combatti contro il te di ieri.|Fight yesterday's you.
+Mani che si abbassano.|Hands dropping.
+Colpi e combinazioni di Muay Thai|Muay Thai strikes and combos
+1 minuto di pausa tra i round|1 minute rest between rounds
+Petto e braccia (casa)|Chest and arms (home)
+Gambe (casa)|Legs (home)
+Schiena e spalle (casa)|Back and shoulders (home)
+Full body (casa)|Full body (home)
+Scheda a corpo libero: fermati 1-2 ripetizioni prima del cedimento. Quando arrivi al massimo del range, rallenta la discesa o aggiungi peso nello zaino.|Bodyweight plan: stop 1-2 reps before failure. When you reach the top of the range, slow the lowering or add weight to the backpack.
+A casa senza palestra|Home, no gym
+Nei giorni di ferie Allena mostra la scheda a corpo libero. Da Allena puoi tornare a quella normale.|On time-off days Train shows the bodyweight plan. From Train you can switch back to the normal one.
+Scheda normale|Normal plan
+A corpo libero|Bodyweight plan
+5 min di corda o skip sul posto|5 min jump rope or high knees
+Circonduzioni di braccia e polsi 2×15|Arm and wrist circles 2×15
+Settimana prossima|Next week
+Settimana di scarico attivata|Deload week activated
+Annulla scarico|Cancel deload
+`.trim().split("\n").map(l=>l.split("|")));
+
+const RULES=[
+[/^(.*) Puoi recuperarlo domenica (\S+)\.$/,(a,d)=>tr(a)+" You can make it up on Sunday "+d+"."],
+[/^(.*) Nuovo record su (.+): (.+) kg!$/,(a,x,k)=>tr(a)+" New record on "+tr(x)+": "+k+" kg!"],
+[/^Il (\d\d\/\d\d): (.+?×\d+)\. (.+)$/,(d,s,r)=>"On "+d+": "+s+". "+tr(r)],
+[/^Sotto le (\d+) ripetizioni: abbassa il carico\.$/,n=>"Below "+n+" reps: lower the weight."],
+[/^Hai chiuso tutte le serie a (\d+): aumenta\.$/,n=>"You hit "+n+" on every set: go up."],
+[/^Per lato \(barra (.+) kg\):$/,n=>"Per side ("+n+" kg bar):"],
+[/^(\d+) serie × ([\d\-]+)$/,(n,r)=>n+" sets × "+r],
+[/^recupero (.+)$/,t=>"rest "+t],
+[/^(\d+\/\d+) serie$/,n=>n+" sets"],
+[/^Motivo: (.+)$/,r=>"Reason: "+tr(r)],
+[/^Misura del (.+)$/,d=>"Measured on "+d],
+[/^Turni letti da Google Calendar il (.+)$/,d=>"Shifts read from Google Calendar on "+d],
+[/^Palestra in programma \((\d+) fatte nel mese\)$/,n=>"Gym scheduled ("+n+" done this month)"],
+[/^Muay Thai in programma \((\d+) fatte nel mese\)$/,n=>"Muay Thai scheduled ("+n+" done this month)"],
+[/^la linea compare dal secondo dato$/,()=>"the line appears from the second value"],
+[/^kcal, obiettivo (.+)$/,n=>"kcal, target "+n],
+[/^proteine, obiettivo (.+)$/,n=>"protein, target "+n],
+[/^(\d+) g proteine$/,n=>n+" g protein"],
+[/^([+−]1) serie: (.+)$/,(n,x)=>n+" set: "+tr(x)],
+[/^Saltato: (.+)$/,x=>"Skipped: "+tr(x)],
+[/^Dal menu della settimana del (\S+)\. Spunta quello che hai preso, oppure cambialo\.$/,d=>"From the menu for the week of "+d+". Tick what you got, or swap it."],
+[/^La settimana scorsa (\d+) esercizi su (\d+) in calo: metà serie e carichi più leggeri fino a domenica\.$/,(a,b)=>"Last week "+a+" of "+b+" exercises dropped: half the sets and lighter loads until Sunday."],
+[/^Al posto di (.+)$/,x=>"Instead of "+x],
+[/^Solo per oggi, al posto di: (.+)$/,x=>"Today only, instead of: "+tr(x)],
+[/^Torna a (?!oggi)(.+)$/,x=>"Back to "+tr(x)],
+[/^Dolori: (.+)$/,x=>"Pain: "+x],
+[/^Commento: (.+)$/,x=>"Comment: "+x],
+[/^([\d,]+) € questo mese$/,n=>n+" € this month"],
+[/^Rimetti (.+)$/,x=>"Restore "+tr(x)],
+[/^(Chili|Ripetizioni) serie (\d+)$/,(w,n)=>(w==="Chili"?"Kg":"Reps")+" set "+n],
+[/^Serie (\d+) fatta$/,n=>"Set "+n+" done"],
+[/^Andamento, ultimo valore (.+)$/,v=>"Trend, latest value "+tr(v)],
+[/^([\d,.]+) rip$/,n=>n+" reps"],
+[/^(Peso|Grasso|Massa grassa|Massa magra|Massa muscolare|Acqua|Grasso viscerale|Metabolismo basale|Proteine|Massa ossea|Battito|Vita|Collo|Torace|Coscia dx|Coscia sx) (kg|%|kcal|bpm|cm)$/,(n,u)=>DICT.get(n)+" "+u],
+[/^([\d,]+) (g|ml|pz|fette) ([^,·]+)$/,(q,u,n)=>q+" "+(DICT.get(u)||u)+" "+(DICT.get(n)||n)],
+[/^([^:]+): ([\d,.]+) (g|ml|pz|fette)$/,(n,q,u)=>(DICT.get(n)||n)+": "+q+" "+(DICT.get(u)||u)],
+[/^fino al (\S+): nessun recupero in arretrato$/,d=>"until "+d+": no overdue make-ups"],
+[/^(\d+) giorni di ferie in totale$/,n=>n+" days of time off in total"],
+[/^Mancano (\d+) g di proteine nel menu di oggi$/,n=>n+" g of protein missing from today's menu"],
+[/^Movimento: (.+)$/,x=>"Movement: "+tr(x)],
+[/^(\d+) giustificate escluse$/,n=>n+" excused excluded"],
+[/^(\d+) senza segnatura$/,n=>n+" not logged"],
+[/^(\d+) senza serie$/,n=>n+" without sets"],
+[/^Mangiato oggi: (\d+) kcal · (\d+) g proteine$/,(k,p)=>"Eaten today: "+k+" kcal · "+p+" g protein"],
+[/^Stai registrando il (\S+)\.$/,d=>"You are logging "+d+"."],
+[/^Sono passati (\d+) giorni: riparti più leggero\.$/,n=>n+" days have passed: restart lighter."],
+[/^Poco sotto le (\d+) ripetizioni: riprova con lo stesso carico\.$/,n=>"Just below "+n+" reps: retry with the same weight."],
+[/^Turni letti da Google Calendar alle (.+)$/,h=>"Shifts read from Google Calendar at "+h],
+[/^Turni salvati il (\S+) \(non riletti\)$/,d=>"Shifts saved on "+d+" (not re-read)"],
+[/^Ripristinati (\d+) elementi\.$/,n=>"Restored "+n+" items."],
+[/^(−|\+)([\d,.]+)$/,(s,n)=>s+n],
+[/^([\d,]+\/[\d,]+) serie$/,n=>n+" sets"],
+[/^([^:]+): (\d[\d,.]*×.*)$/,(x,s)=>tr(x)+": "+s]];
+
+function tr(text){
+  const [,a,s,b]=String(text).match(/^(\s*)([\s\S]*?)(\s*)$/);
+  if(!s)return String(text);
+  let out=DICT.get(s);
+  if(out===undefined&&s.startsWith("· "))out="· "+tr(s.slice(2));
+  if(out===undefined)for(const [re,fn] of RULES){const m=s.match(re);if(m){out=fn(...m.slice(1));break}}
+  if(out===undefined&&s.includes(" · "))out=s.split(" · ").map(tr).join(" · ");
+  if(out===undefined&&/^[\d,]+ (g|ml|pz|fette) /.test(s))out=s.split(/, (?=[\d,]+ )/).map(tr).join(", ");
+  return a+(out??s)+b;
+}
+function translate(root){
+  if(!root||!document.createTreeWalker)return;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  for(let n;(n=walker.nextNode());)if(n.parentNode.tagName!=="TEXTAREA"){const t=tr(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t}
+  for(const el of root.querySelectorAll("[aria-label],[placeholder],[alt]"))for(const k of ["aria-label","placeholder","alt"]){
+    const v=el.getAttribute(k);if(v)el.setAttribute(k,v.split(/, (?=palestra|Muay|tutto|fatto|assenza|palestra non|Muay Thai non|ferie)/).map(tr).join(", "))}
+}
+</script>
+<script>
+"use strict";
+/* n nome, f forma, c immagine mentale, e errore, step incremento kg, bar peso barra, db per manubrio, bw corpo libero */
+const EX={
+bench:{n:"Panca piana",step:2.5,bar:20,f:["Scapole chiuse e basse, piedi piantati","Bilanciere verso lo sterno basso, polsi dritti","Gomiti a circa 45-70° dal busto"],c:"Immagina di piegare la sbarra in due. Poi spingi te stesso lontano dal bilanciere, dentro la panca.",e:"Rimbalzo sul petto o sedere che si stacca."},
+incdb:{n:"Panca inclinata manubri",step:2,db:1,f:["Inclinazione 30°","Scendi fino a sentire il petto allungato","Scapole ferme sulla panca"],c:"Porta i bicipiti uno verso l'altro, come per abbracciare un tronco.",e:"Panca troppo inclinata: lavorano le spalle."},
+dips:{n:"Dips",step:2.5,bw:1,f:["Spalle lontane dalle orecchie","Busto leggermente avanti","Scendi finché le spalle restano comode"],c:"Spingi le parallele verso il pavimento, come per uscire da una piscina.",e:"Spalle che ruotano in avanti in basso."},
+fly:{n:"Croci ai cavi",step:2.5,f:["Gomiti appena piegati e fissi","Petto alto","Un secondo di stretta al centro"],c:"Immagina di abbracciare un albero enorme.",e:"Trasformare il movimento in una spinta."},
+ezcurl:{n:"Curl bilanciere EZ",step:2.5,f:["Gomiti fermi vicino ai fianchi","Glutei e addome contratti","Discesa in 2-3 secondi"],c:"I gomiti sono inchiodati: ruota solo l'avambraccio.",e:"Slancio con la schiena."},
+push:{n:"Pushdown tricipiti",step:2.5,f:["Gomiti stretti","Distendi del tutto","Busto fermo"],c:"Strappa la corda in due in fondo al movimento.",e:"Gomiti che vanno avanti e indietro."},
+inccurl:{n:"Curl su panca inclinata",step:1,db:1,f:["Panca a 45-60°","Braccia dietro il busto","Allungamento completo"],c:"Porta il mignolo verso il soffitto.",e:"Spalle che salgono."},
+ohext:{n:"Estensioni sopra la testa al cavo",step:2.5,f:["Gomiti puntati avanti","Scendi bene dietro la testa","Costole giù"],c:"Lancia le mani verso il muro di fronte, tenendo fermi i gomiti.",e:"Inarcare la schiena."},
+squat:{n:"Back squat",step:2.5,bar:20,knee:1,f:["Piedi poco più larghi delle anche, punte leggermente fuori","Respira e blocca l'addome prima di scendere","Ginocchia in linea con le punte"],c:"Avvita i piedi nel pavimento e siediti tra i talloni. In salita spingi la schiena contro il bilanciere.",e:"Spostare il peso sulla gamba sinistra per proteggere la destra."},
+rdl:{n:"Stacco rumeno",step:5,bar:20,f:["Ginocchia morbide e quasi ferme","Bilanciere che sfiora le cosce","Schiena neutra"],c:"Chiudi la portiera dell'auto con il sedere.",e:"Scendere piegando la schiena."},
+bss:{n:"Bulgarian split squat (per gamba)",step:2,db:1,knee:1,f:["Parti sempre dalla gamba destra","Stessi chili e ripetizioni sulle due gambe","Piede davanti tutto a terra"],c:"Scendi come un ascensore, dritto giù.",e:"Ginocchio che cade verso l'interno."},
+legcurl:{n:"Leg curl seduto",step:2.5,knee:1,f:["Schiena aderente","Allunga fino in fondo","Ritorno lento"],c:"Porta i talloni sotto la sedia e tienili lì un istante.",e:"Sollevare il bacino."},
+legext:{n:"Leg extension a una gamba",step:2.5,knee:1,f:["Perno allineato al ginocchio","Salita controllata, pausa in alto","Discesa in 3 secondi"],c:"Tira la rotula verso l'anca stringendo il quadricipite.",e:"Calciare il peso."},
+calf:{n:"Calf raise in piedi",step:5,f:["Pausa in basso","Salita completa sull'alluce","Ginocchia quasi tese"],c:"Spia oltre un muro troppo alto.",e:"Rimbalzare."},
+pallof:{n:"Pallof press (per lato)",step:2.5,f:["Di lato al cavo","Costole giù, glutei stretti","Distendi e tieni 2 secondi"],c:"Qualcuno vuole farti girare: non glielo permetti.",e:"Bacino che ruota."},
+pull:{n:"Trazioni",step:2.5,bw:1,f:["Parti da braccia tese","Scapole giù prima di tirare","Mento oltre la sbarra"],c:"Infila i gomiti nelle tasche posteriori.",e:"Mezze ripetizioni."},
+ohp:{n:"Military press",step:2.5,bar:20,f:["Glutei e addome duri","Avambracci verticali","Testa che passa avanti in alto"],c:"Infila la testa nella finestra che si apre tra le braccia.",e:"Inarcare la lombare."},
+row:{n:"Rematore con petto appoggiato",step:2,db:1,f:["Petto incollato alla panca","Tira verso i fianchi","Allunga in basso"],c:"Le mani sono ganci: sono i gomiti a tirare.",e:"Alzare il petto dalla panca."},
+lat:{n:"Lat machine presa neutra",step:2.5,note:"Due cavi sulla stessa maniglia: metti il perno allo stesso peso sui due pacchi e segna il peso di un solo pacco.",f:["Petto alto","Barra verso il petto alto","Risalita controllata"],c:"Schiaccia un'arancia sotto ogni ascella.",e:"Buttarsi indietro."},
+lraise:{n:"Alzate laterali",step:1,db:1,f:["Gomiti morbidi","Sali fino alle spalle","Niente slancio"],c:"Spingi i manubri verso le pareti, lontano, non in alto.",e:"Trapezio che fa tutto."},
+rpec:{n:"Reverse pec deck",step:2.5,f:["Petto appoggiato","Braccia all'altezza spalle","Pausa dietro"],c:"Disegna il cerchio più largo possibile.",e:"Troppo peso e scatti."},
+hammer:{n:"Hammer curl",step:1,db:1,f:["Pollici in alto","Gomiti fermi","Discesa lenta"],c:"Martella al rallentatore.",e:"Oscillare."},
+neck:{n:"Collo: flesso-estensioni con disco",step:1.25,f:["Su panca, carico leggero","Movimento lento","Aiuta ad assorbire i colpi"],c:"Di' sì con la testa, al rallentatore.",e:"Carico pesante o scatti."},
+box:{n:"Box jump",step:0,bw:1,knee:1,f:["Box medio, atterra morbido","Scendi con un passo, senza saltare giù","Poche ripetizioni, massima qualità"],c:"Atterra come un gatto: non si deve sentire.",e:"Ginocchia all'interno in atterraggio."},
+trap:{n:"Stacco con trap bar",step:5,bar:25,knee:1,f:["Anche tra ginocchia e spalle","Braccia tese, togli il gioco dalla barra","Chiudi con i glutei"],c:"Non tirare su la barra: spingi via il pianeta.",e:"Sedere che sale prima delle spalle."},
+thrust:{n:"Hip thrust",step:5,bar:20,f:["Scapole sul bordo della panca","Mento al petto","Un secondo di blocco in alto"],c:"Schiaccia una moneta tra i glutei.",e:"Spingere con la lombare."},
+lunge:{n:"Affondi indietro (per gamba)",step:2,db:1,knee:1,f:["Passo lungo","Peso sul tallone davanti","Busto leggermente avanti"],c:"La gamba davanti ti tira su, quella dietro è solo un appoggio.",e:"Spingere con il piede dietro."},
+nordic:{n:"Nordic curl",step:0,bw:1,knee:1,f:["Caviglie bloccate","Linea dritta ginocchia-spalle","Frena la caduta, aiutati con le mani per risalire"],c:"Sei un albero che cade il più lentamente possibile.",e:"Piegarsi alle anche."},
+legraise:{n:"Leg raise alla sbarra",step:0,bw:1,f:["Parti fermo","Arrotola il bacino","Discesa controllata"],c:"Porta la fibbia della cintura al mento.",e:"Dondolare."},
+tib:{n:"Tibialis raise",step:2.5,bw:1,f:["Schiena al muro","Punte in alto il più possibile","Lento"],c:"Tira le punte verso le ginocchia.",e:"Piegare le anche."}};
+/* [esercizio, serie, rip min, rip max, recupero s] */
+const DEF={
+A:{name:"Petto e braccia",dow:1,ex:[["bench",3,4,6,180],["incdb",3,8,10,120],["dips",2,6,10,120],["fly",2,12,15,60],["ezcurl",3,8,12,75],["push",3,10,15,60]]},
+B:{name:"Gambe forza",dow:3,note:"Stasera hai Muay Thai: tieni 2 ripetizioni di margine.",ex:[["squat",3,4,6,180],["rdl",3,6,8,150],["bss",2,8,10,90],["legcurl",2,10,12,75],["legext",2,10,15,60],["calf",3,10,15,60],["pallof",2,10,12,45]]},
+C:{name:"Schiena e spalle",dow:4,ex:[["pull",3,5,8,150],["dbohp",3,6,10,150],["cablerow",3,8,12,90],["lat",2,10,12,90],["lraise",3,10,15,60],["rpec",2,12,15,60],["dbcurl",2,10,12,60],["neck",2,12,15,45]]},
+D:{name:"Full body",dow:5,note:"Base 22 serie, extra in fondo se hai tempo. Di domenica non spingere al massimo sulle gambe.",extra:["thrust","dbcurl","push","tib"],ex:[["box",3,3,5,90],["trap",3,4,6,180],["incdb",3,8,10,120],["lat",3,8,12,90],["cablerow",2,10,12,90],["lunge",2,8,10,90],["nordic",2,4,8,90],["lraise",2,10,15,45],["legraise",2,8,15,60],["thrust",2,8,10,90],["dbcurl",2,10,12,60],["push",2,10,15,60],["tib",2,12,15,45]]}};
+const WARM={up:["5 min vogatore o corda","Elastico: aperture e rotazioni esterne 2×15","Flessioni scapolari 2×10","2-3 serie di avvicinamento al primo esercizio"],low:["5 min cyclette","Ponte glutei 2×12","Squat a corpo libero 2×10","Equilibrio su una gamba 2×30 s, destra e sinistra","2-3 serie di avvicinamento al primo esercizio"]};
+const STRETCH={up:["Petto allo stipite 40 s per lato","Dorsali in sospensione 40 s","Tricipiti e bicipiti 30 s","Respirazione lenta 1 min"],low:["Flessori dell'anca 45 s per lato","Femorali 45 s per lato","Quadricipiti 45 s per lato","Polpacci 30 s per lato"]};
+/* n nome, k kcal, p proteine, m minuti, i ingredienti [nome, quantità, unità] */
+const M=(id,n,k,p,m,i,how)=>({id,n,k,p,m,i,how});
+const SLOTS=[
+["pre","Prima della palestra",[M("p1","Banana e caffè",110,1,1,[["banane",1,"pz"]]),M("p2","Pane e marmellata",200,5,2,[["pane integrale",2,"fette"],["marmellata",30,"g"]]),M("p4","Fette biscottate e marmellata",220,4,2,[["fette biscottate",4,"pz"],["marmellata",30,"g"]]),M("p5","Haribo e caffè",140,0,1,[["Haribo",40,"g"]],"Circa 30 minuti prima, o prima del Muay Thai.")]],
+["col","Colazione dopo la palestra",[M("c5","Toast prosciutto e formaggio con latte",680,48,8,[["pane integrale",4,"fette"],["prosciutto cotto",80,"g"],["formaggio a fette",40,"g"],["latte",250,"ml"]],"In padella, 3 minuti per lato."),M("c7","Bagel prosciutto e formaggio con latte",760,48,5,[["bagel",2,"pz"],["prosciutto cotto",70,"g"],["formaggio a fette",30,"g"],["latte",250,"ml"]]),M("c4","Kwark, muesli e frutta",650,46,3,[["magere kwark",400,"g"],["muesli",90,"g"],["frutta surgelata",100,"g"]])]],
+["pra","Pranzo",[M("l1","Panini tonno e uova",720,57,5,[["pane integrale",5,"fette"],["tonno in scatola",120,"g"],["uova",2,"pz"],["insalata in busta",40,"g"]],"Lessa le uova la domenica."),M("l5","Panini prosciutto e formaggio",730,47,5,[["pane integrale",5,"fette"],["prosciutto cotto",100,"g"],["formaggio a fette",40,"g"],["frutta di stagione",1,"pz"]],"Da portare via."),M("l7","Panini pollo arrosto e insalata",730,55,5,[["pane integrale",5,"fette"],["petto di pollo",120,"g"],["formaggio a fette",30,"g"],["insalata in busta",40,"g"],["frutta di stagione",1,"pz"]],"Pollo cotto la domenica.")]],
+["spu","Spuntino",[M("s1","Kwark e banana",300,31,2,[["magere kwark",300,"g"],["banane",1,"pz"]]),M("s3","Uova sode e frutta",350,22,1,[["uova",3,"pz"],["frutta di stagione",2,"pz"]],"Lessa le uova la domenica."),M("s5","Pane, formaggio e latte",405,25,3,[["pane integrale",2,"fette"],["formaggio a fette",30,"g"],["latte",300,"ml"]])]],
+["cen","Cena",[M("d1","Pasta tonno e pomodoro",710,50,15,[["pasta",130,"g"],["tonno in scatola",100,"g"],["passata di pomodoro",200,"g"],["formaggio a fette",20,"g"]],"Una pentola e una padella."),M("d10","Pollo al pomodoro con riso",760,58,10,[["petto di pollo",180,"g"],["riso",120,"g"],["verdure surgelate",200,"g"],["passata di pomodoro",150,"g"]],"Pollo già cotto, il resto in padella."),M("d8","Gnocchi, macinato e spinaci",850,42,12,[["gnocchi",300,"g"],["macinato misto",130,"g"],["spinaci surgelati",150,"g"],["passata di pomodoro",100,"g"]],"Una sola padella."),M("d11","Pasta con pollo e verdure",780,59,12,[["pasta",130,"g"],["petto di pollo",150,"g"],["verdure surgelate",200,"g"],["formaggio a fette",20,"g"]],"Una pentola e una padella.")]]];
+const BODYF=[["weight","Peso","kg"],["fat","Grasso","%"],["fatMass","Massa grassa","kg"],["lean","Massa magra","kg"],["muscle","Massa muscolare","kg"],["water","Acqua","%"],["visceral","Grasso viscerale",""],["bmr","Metabolismo basale","kcal"],["protein","Proteine","%"],["bone","Massa ossea","kg"],["heart","Battito","bpm"],["waist","Vita","cm"],["neck","Collo","cm"],["chest","Torace","cm"],["thighR","Coscia dx","cm"],["thighL","Coscia sx","cm"]];
+const DOW=["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
+/* varianti: [id, nome, immagine mentale, errore, extra] */
+for(const [id,n,c,e,x] of [
+["dbbench","Panca piana manubri","Stringi i manubri uno verso l'altro senza farli toccare.","Gomiti larghi a 90°.",{step:2,db:1}],
+["chestpress","Chest press alla macchina","Spingi lo schienale lontano da te.","Scapole che si staccano."],
+["smithinc","Panca inclinata al multipower","Piega la barra come a chiudere il petto.","Barra verso il collo.",{bar:15}],
+["closebench","Panca presa stretta","Spingi il soffitto con i tricipiti.","Presa così stretta da piegare i polsi.",{bar:20}],
+["pecdeck","Pec deck","Porta i gomiti a darsi un bacio.","Spalle in avanti."],
+["dbcurl","Curl manubri alternato","Gira il mignolo verso la spalla.","Dondolare.",{step:1,db:1}],
+["cablecurl","Curl al cavo","Il cavo ti tira giù: resisti per 3 secondi.","Gomiti che avanzano."],
+["skull","French press con EZ","La barra va dietro la fronte, i gomiti restano al loro posto.","Gomiti che si aprono."],
+["frontsq","Front squat","Gomiti alti, come per mostrare le maniche.","Gomiti che cadono.",{bar:20,knee:1}],
+["hack","Hack squat","Spingi la pedana con tutto il piede.","Talloni che si alzano.",{step:5,knee:1}],
+["legpress","Leg press","Spingi il muro lontano, senza chiudere di scatto le ginocchia.","Bacino che si stacca.",{step:5,knee:1}],
+["dbrdl","Stacco rumeno manubri","Chiudi la portiera con il sedere.","Schiena curva.",{db:1}],
+["lyingcurl","Leg curl sdraiato","Talloni ai glutei, bacino incollato.","Inarcare la schiena.",{knee:1}],
+["stepup","Step-up (per gamba)","Sali spingendo solo con la gamba sopra.","Spinta con la gamba a terra.",{step:2,db:1,knee:1}],
+["seatcalf","Calf raise seduto","Alza le ginocchia verso il soffitto con le punte.","Rimbalzare."],
+["plank","Plank (ripetizioni = secondi diviso 3)","Tira i gomiti verso i piedi.","Lombare che cede.",{bw:1,step:0}],
+["chinup","Chin-up","Porta il petto alla sbarra.","Mezze ripetizioni.",{bw:1}],
+["asspull","Trazioni assistite","Gomiti nelle tasche posteriori.","Farsi spingere su dalla macchina."],
+["dbohp","Lento avanti manubri (presa neutra)","Spingi in alto e leggermente dentro.","Inarcare la lombare.",{step:2,db:1,f:["Palmi uno di fronte all'altro, polsi dritti","Gomiti un po' davanti al busto","Se il polso fa male, fermati e usa la macchina"]}],
+["machohp","Shoulder press alla macchina","Spingi il sedile nel pavimento.","Spalle alle orecchie."],
+["cablerow","Pulley basso","Petto fiero, gomiti dietro la schiena.","Dondolare col busto."],
+["bbrow","Rematore bilanciere","Tira la barra nell'ombelico.","Busto che si alza.",{bar:20}],
+["cablelat","Alzate laterali al cavo","Lancia la mano verso la parete.","Trapezio che tira."],
+["facepull","Face pull","Mostra i bicipiti a chi hai davanti.","Gomiti bassi."],
+["bbthrust","Ponte glutei alla macchina","Schiaccia una moneta tra i glutei.","Spingere con la lombare."],
+["crunch","Crunch al cavo","Arrotola le costole verso il bacino.","Tirare con le braccia."]])
+  EX[id]={n,c,e,f:["Movimento controllato in tutta l'escursione","Discesa in 2 secondi"],step:2.5,...x};
+/* esercizi della seduta: lo scambio "macchina occupata" vale solo per quel giorno; in coda l'esercizio originale */
+const muscleOf=id=>Object.keys(MUSCLE).find(m=>MUSCLE[m].includes(id));
+/* seduta del giorno con scambi, esercizi rimandati o saltati; le serie degli altri si adattano da sole.
+   Se un muscolo resta scoperto, +1 serie a un altro esercizio per quel muscolo; se ne arriva uno in più, -1. */
+function sessionPlan(day,wid){
+  const R=routineOn(day,String(wid).slice(0,10)),w=S.workouts[wid],sw=w?.swap||{},skip=w?.skip||[],later=w?.later||[],ext=R.extra||[],notes=[];
+  const all=R.ex.map(it=>{const to=sw[it[0]];return to?[to,...it.slice(1,5),it[0]]:[...it.slice(0,5),undefined]});
+  const orig=it=>it[5]||it[0],on=all.filter(it=>!skip.includes(orig(it)));
+  const bump=(m,d,from)=>{
+    const c=on.filter(x=>x!==from&&muscleOf(x[0])===m&&!ext.includes(orig(x))&&(d>0||x[1]>1)),i=all.indexOf(from),x=c.find(y=>all.indexOf(y)>i)||c[c.length-1];
+    if(x){x[1]+=d;notes.push({id:x[0],d})}
+  };
+  for(const it of all){
+    if(ext.includes(orig(it)))continue;
+    if(skip.includes(orig(it)))bump(muscleOf(it[0]),1,it);
+    else if(it[5]&&muscleOf(it[0])!==muscleOf(it[5])){bump(muscleOf(it[5]),1,it);bump(muscleOf(it[0]),-1,it)}
+  }
+  const rank=it=>(ext.includes(orig(it))?2:0)+(later.includes(orig(it))?1:0);
+  return{items:[...on].sort((x,y)=>rank(x)-rank(y)),notes,skipped:skip.filter(id=>R.ex.some(e=>e[0]===id))};
+}
+const dayEx=(day,wid)=>sessionPlan(day,wid).items;
+const GROUPS=[["bench","dbbench","chestpress"],["incdb","smithinc"],["dips","closebench"],["fly","pecdeck"],["ezcurl","dbcurl","cablecurl"],["push","skull","ohext"],["inccurl","hammer","cablecurl"],["squat","frontsq","hack","legpress"],["rdl","dbrdl"],["bss","stepup","lunge"],["legcurl","lyingcurl","nordic"],["legext","legpress"],["calf","seatcalf"],["pallof","plank","crunch"],["pull","chinup","asspull","lat"],["ohp","dbohp","machohp"],["row","cablerow","bbrow"],["lraise","cablelat"],["rpec","facepull"],["trap","rdl","squat"],["thrust","bbthrust"],["legraise","crunch","plank"]];
+const variants=id=>[...new Set(GROUPS.filter(g=>g.includes(id)).flat())];
+const MUSCLE={Petto:["bench","dbbench","chestpress","incdb","smithinc","dips","fly","pecdeck"],Schiena:["pull","chinup","asspull","lat","row","cablerow","bbrow"],Spalle:["ohp","dbohp","machohp","lraise","cablelat","rpec","facepull"],Bicipiti:["ezcurl","dbcurl","cablecurl","inccurl","hammer"],Tricipiti:["closebench","push","ohext","skull"],Quadricipiti:["squat","frontsq","hack","legpress","bss","stepup","lunge","legext","box"],"Femorali e glutei":["rdl","dbrdl","legcurl","lyingcurl","nordic","trap","thrust","bbthrust"],"Polpacci e tibiali":["calf","seatcalf","tib"],"Core e collo":["pallof","plank","crunch","legraise","neck"]};
+/* scheda a corpo libero: nei periodi "A casa" gli stessi giorni usano questi esercizi, senza Muay Thai */
+for(const [id,x] of Object.entries({"pushup":{"n":"Piegamenti","step":0,"bw":1,"home":1,"c":"Spingi il pavimento lontano da te.","e":"Bacino che cede.","f":["Corpo in linea, glutei stretti","Su pugni o maniglie se il polso dà fastidio"]},"pushfeet":{"n":"Piegamenti con piedi rialzati","step":0,"bw":1,"home":1,"c":"Porta il petto verso il pavimento tra le mani.","e":"Testa che precede il petto.","f":["Piedi su una sedia ferma o sul letto","Scendi in 3 secondi"]},"pushclose":{"n":"Piegamenti presa stretta","step":0,"bw":1,"home":1,"c":"I gomiti sfiorano le costole.","e":"Gomiti che si aprono.","f":["Mani sotto il petto, larghe quanto il petto","Appoggia le ginocchia se serve"]},"pike":{"n":"Pike push-up","step":0,"bw":1,"home":1,"c":"Disegna un triangolo con la testa e le mani.","e":"Gomiti larghi.","f":["Bacino alto, testa che scende davanti alle mani","Su pugni o maniglie se il polso dà fastidio"]},"bprow":{"n":"Rematore con zaino","step":2,"bw":1,"home":1,"c":"Porta lo zaino all'ombelico con i gomiti.","e":"Schiena che si arrotonda.","f":["Zaino pieno di libri o bottiglie","Busto inclinato, schiena neutra"]},"towelrow":{"n":"Rematore alla porta con asciugamano","step":0,"bw":1,"home":1,"c":"Gomiti dietro, petto verso la porta.","e":"Tirare con le braccia.","f":["Asciugamano ben fissato a una porta che regge il tuo peso","Più i piedi sono vicini alla porta, più è duro"]},"ytw":{"n":"Y-T-W a terra","step":0,"bw":1,"home":1,"c":"Scrivi le tre lettere con le braccia.","e":"Inarcare la lombare.","f":["A pancia in giù, pollici in alto","1 ripetizione = Y, T e W"]},"bpcurl":{"n":"Curl con zaino","step":2,"bw":1,"home":1,"c":"Gomiti inchiodati ai fianchi.","e":"Slancio.","f":["Tieni lo zaino dalla maniglia o dagli spallacci","Discesa in 3 secondi"]},"bssbw":{"n":"Bulgarian split squat a casa (per gamba)","step":2,"bw":1,"home":1,"c":"Scendi come un ascensore.","e":"Ginocchio che cade dentro.","f":["Piede dietro su sedia ferma o letto","Parti dalla gamba destra, zaino se è facile"]},"lungebw":{"n":"Affondi indietro a casa (per gamba)","step":2,"bw":1,"home":1,"c":"La gamba davanti ti tira su.","e":"Spingere col piede dietro.","f":["Passo lungo, peso sul tallone davanti","Zaino se è facile"]},"jumpsq":{"n":"Squat jump","step":0,"bw":1,"home":1,"c":"Atterra come un gatto.","e":"Ginocchia dentro in atterraggio.","f":["Pausa tra una ripetizione e l'altra","Qualità, non velocità"]},"slrdl":{"n":"Stacco rumeno a una gamba (per gamba)","step":2,"bw":1,"home":1,"c":"Chiudi la portiera con il sedere.","e":"Bacino che ruota.","f":["Ginocchio morbido, schiena neutra","Appoggio al muro se perdi l'equilibrio"]},"slbridge":{"n":"Ponte glutei a una gamba (per gamba)","step":2,"bw":1,"home":1,"c":"Schiaccia una moneta tra i glutei.","e":"Spingere con la lombare.","f":["Spalle a terra o sul letto","Un secondo di blocco in alto"]},"calfsl":{"n":"Calf raise a una gamba","step":0,"bw":1,"home":1,"c":"Spia oltre un muro alto.","e":"Rimbalzare.","f":["Su un gradino se c'è","Pausa in basso"]},"deadbug":{"n":"Dead bug","step":0,"bw":1,"home":1,"c":"Schiaccia la lombare nel pavimento.","e":"Lombare che si stacca.","f":["Braccio e gamba opposti","Espira mentre allunghi"]},"sideplank":{"n":"Plank laterale (rip = secondi diviso 3, per lato)","step":0,"bw":1,"home":1,"c":"Spingi il pavimento con l'avambraccio.","e":"Bacino che scende.","f":["Gomito sotto la spalla","Corpo in linea"]},"shadow":{"n":"Shadow boxing (1 rip = round da 3 min)","step":0,"bw":1,"home":1,"c":"Combatti contro il te di ieri.","e":"Mani che si abbassano.","f":["Colpi e combinazioni di Muay Thai","1 minuto di pausa tra i round"]}}))EX[id]=x;
+for(const [m,ids] of Object.entries({"Petto":["pushup","pushfeet"],"Tricipiti":["pushclose"],"Spalle":["pike","ytw"],"Schiena":["bprow","towelrow"],"Bicipiti":["bpcurl"],"Quadricipiti":["bssbw","lungebw","jumpsq"],"Femorali e glutei":["slrdl","slbridge"],"Polpacci e tibiali":["calfsl"],"Core e collo":["deadbug","sideplank"]}))MUSCLE[m].push(...ids);
+const HOME={"A":{"name":"Petto e braccia (casa)","ex":[["pushfeet",4,8,20,90],["pushup",3,10,25,75],["pushclose",3,8,20,75],["pike",3,6,12,90],["bpcurl",3,10,15,60],["plank",3,10,20,45]],"note":"Scheda a corpo libero: fermati 1-2 ripetizioni prima del cedimento. Quando arrivi al massimo del range, rallenta la discesa o aggiungi peso nello zaino.","extra":[]},"B":{"name":"Gambe (casa)","ex":[["jumpsq",3,6,10,90],["bssbw",3,8,15,90],["slrdl",3,8,12,75],["nordic",3,4,8,90],["calfsl",3,12,20,45],["shadow",4,1,1,60]],"note":"Scheda a corpo libero: fermati 1-2 ripetizioni prima del cedimento. Quando arrivi al massimo del range, rallenta la discesa o aggiungi peso nello zaino.","extra":[]},"C":{"name":"Schiena e spalle (casa)","ex":[["bprow",4,10,15,75],["towelrow",3,8,15,75],["pike",3,6,12,90],["ytw",3,10,15,45],["bpcurl",2,10,15,60],["sideplank",2,8,15,45]],"note":"Scheda a corpo libero: fermati 1-2 ripetizioni prima del cedimento. Quando arrivi al massimo del range, rallenta la discesa o aggiungi peso nello zaino.","extra":[]},"D":{"name":"Full body (casa)","ex":[["jumpsq",3,6,10,90],["pushfeet",3,8,20,90],["bprow",3,10,15,75],["lungebw",3,10,15,75],["slbridge",3,10,15,60],["pike",2,6,12,75],["deadbug",2,10,15,45],["shadow",3,1,1,60]],"note":"Scheda a corpo libero: fermati 1-2 ripetizioni prima del cedimento. Quando arrivi al massimo del range, rallenta la discesa o aggiungi peso nello zaino.","extra":[]}};
+const homeOn=d=>vacs().some(v=>(!v.type||v.type==="ferie"||v.type==="casa")&&d>=v.from&&d<=v.to);
+/* scheda mostrata: scelta in Allena, altrimenti quella salvata con la seduta, altrimenti a corpo libero se in ferie */
+const planOf=(day,date)=>{const id=date+"_"+day;return S.planView[date]||S.workouts[id]?.plan||Object.values(S.workouts).find(w=>w.date===date&&w.plan)?.plan||(homeOn(date)?"home":"gym")};
+const routineOn=(day,date)=>planOf(day,date)==="home"?{...routines()[day],...(HOME[day]||{})}:routines()[day];
+/* esercizi che lavorano anche altri muscoli: credito parziale (metà serie) */
+const SECOND={};
+for(const [ids,m] of [[["bench","dbbench","chestpress","incdb","smithinc","dips"],[["Tricipiti",.5],["Spalle",.5]]],[["closebench"],[["Petto",.5],["Spalle",.5]]],[["pull","chinup","asspull","lat","row","cablerow","bbrow"],[["Bicipiti",.5]]],[["ohp","dbohp","machohp"],[["Tricipiti",.5]]],[["squat","frontsq","hack","legpress","bss","stepup","lunge"],[["Femorali e glutei",.5]]],[["trap"],[["Quadricipiti",.5]]]])for(const id of ids)SECOND[id]=m;
+const START="2026-12-07",MTDOW=[2,3,4];
+const REASONS={"Stanchezza":"Ascoltare il corpo conta. Stanotte punta a 8 ore e alla prossima riparti con la prima serie: il resto viene.","Studio urgente":"Gli esami hanno la precedenza. Anche 30 minuti con i primi due esercizi tengono viva l'abitudine.","Lavoro":"Hai lavorato, non hai mollato. Guarda la settimana e scegli adesso quando recuperare.","Viaggio":"Viaggiare è una pausa, non una mancanza. Se puoi, 20 minuti a corpo libero; altrimenti riparti alla prossima.","Malattia":"Da malato si recupera, non si spinge. Bevi, mangia e torna quando stai bene, con carichi un po' più leggeri.","Infortunio grave":"Hai fatto bene a fermarti. Se riguarda il ginocchio, c'è gonfiore o instabilità, senti il fisio prima di riprendere.","Poca voglia":"Capita a tutti. La prossima volta prometti solo il riscaldamento: spesso basta per fare tutto.","Altro":"Una seduta saltata non cancella il lavoro fatto. Conta la prossima."};
+const JUSTIFIED=["Lavoro","Studio urgente","Infortunio grave","Malattia","Viaggio"];
+const unjust=w=>w.skipped&&![...JUSTIFIED,"Studio o esami","Dolore o infortunio"].includes(w.reason);
+const CHEERS=["Presente. Un altro mattone messo.","Ti sei presentato, ed è la parte più difficile.","Bel lavoro. Il te di tra sei mesi ringrazia.","Costanza batte motivazione, e oggi l'hai dimostrato.","Fatto. Ora mangia bene e dormi: i muscoli crescono lì.","Grande. Il ginocchio e il resto stanno tornando forti, una seduta alla volta."];
+
+const S={tab:"oggi",day:null,date:null,workouts:{},body:{},photos:{},config:{},ex:"bench",chart:"weight",open:null,draftBody:null,editDay:"A",month:0,ready:{},msg:"",pose:"Fronte",shop:false,confirm:null,ai:{},editing:null,absent:null,reason:"",note:"",cheer:"",absMsg:"",pick:null,pickGym:"A",calError:"",fig:{},bf:"todo",bdraft:null,bmsg:"",vacDraft:null,vacMsg:"",tech:{},legend:false,finMsg:"",bkText:"",bkMsg:"",calSeen:"",busy:null,repBusy:false,repMsg:"",rcDraft:null,rcMsg:"",planView:{},shopWeek:0};
+let db=null,assets=null,sample=null,offline=false;
+const $=q=>document.querySelector(q);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>iso(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d};
+const dmy=s=>String(s).slice(8,10)+"/"+String(s).slice(5,7);
+const num=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)&&n>=0?n:null};
+const fmt=n=>n==null?"–":String(Math.round(n*100)/100).replace(".",",");
+const routines=()=>({...DEF,...(S.config.routines?.days||{})});
+const customEx=()=>S.config.routines?.custom||{};
+const exInfo=id=>({...(EX[id]||{n:customEx()[id]||id,step:2.5,f:[],c:"",e:""}),...(S.config.exercises?.[id]||{})});
+function variantSelect(id,i,day,ok){
+  const used=routines()[day].ex.map(e=>e[0]),v=variants(id).filter(x=>x===id||!used.includes(x));
+  return v.length>1?`<label>Variante<select id="var-${i}" data-var="${i}" data-day="${esc(day)}" ${ok?"":"disabled"}>${v.map(x=>`<option value="${x}" ${x===id?"selected":""}>${esc(exInfo(x).n)}</option>`).join("")}</select></label>`:"";
+}
+function editor(id){
+  if(S.editing!==id)return`<button class="sm" data-a="edit" data-v="${esc(id)}" ${canWrite("config")?"":"disabled"}>Modifica testi e incremento</button>`;
+  const x=exInfo(id);
+  return`<div class="card"><label>Nome<input id="ed-n" value="${esc(x.n)}"></label><label>Immagine mentale<textarea id="ed-c" rows="3">${esc(x.c)}</textarea></label><label>Forma, un punto per riga<textarea id="ed-f" rows="4">${esc(x.f.join("\n"))}</textarea></label><label>Errore da evitare<input id="ed-e" value="${esc(x.e)}"></label><label>Incremento in kg<input id="ed-step" inputmode="decimal" value="${esc(fmt(x.step))}"></label><div class="row"><button class="pri sm" data-a="saveex" data-v="${esc(id)}">Salva esercizio</button><button class="sm" data-a="edit" data-v="">Annulla</button></div></div>`;
+}
+
+/* ---------- ferie e stop: giorni esclusi da target, assenze e recuperi */
+const vacs=()=>[...(S.config.vacation?.items||[])].sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0);
+/* tipi: ferie, infortunio e viaggio escludono il giorno dal calcolo; lo scarico conta ma dimezza le serie */
+const VTYPES=[["ferie","Ferie"],["infortunio","Infortunio"],["viaggio","Viaggio"],["scarico","Settimana di scarico"]];
+const vtLabel=t=>(VTYPES.find(x=>x[0]===t)||VTYPES[0])[1];
+const vacOn=d=>vacs().find(v=>v.type!=="scarico"&&d>=v.from&&d<=v.to);
+const onVac=d=>!!vacOn(d);
+const deloadOn=d=>vacs().some(v=>v.type==="scarico"&&d>=v.from&&d<=v.to);
+function vacCard(){
+  const ok=canWrite("config"),d=S.vacDraft||{from:today(),to:today(),note:""},items=vacs(),t=today();
+  const days=items.reduce((n,v)=>n+Math.round((Date.parse(v.to)-Date.parse(v.from))/864e5)+1,0);
+  const rows=items.map(v=>`<div class="item"><div class="row between"><span><b>${dmy(v.from)}${v.to!==v.from?" – "+dmy(v.to):""}</b> · ${esc(vtLabel(v.type))}${v.note?" · "+esc(v.note):""}</span><span class="muted">${v.to<t?"passata":v.from>t?"in arrivo":"in corso"}</span>${S.confirm===v.id?`<button class="sm pri" data-a="delvac" data-v="${esc(v.id)}">Conferma</button>`:`<button class="sm" data-a="ask" data-v="${esc(v.id)}" ${ok?"":"disabled"}>Elimina</button>`}</div></div>`).join("");
+  return`<div class="card"><h2>Ferie e stop</h2><div class="muted">Ferie, infortunio e viaggio sono esclusi dal calcolo: non contano come assenze, non creano recuperi o sedute arretrate e riducono il target settimanale. Se ti alleni comunque, la presenza viene contata. La settimana di scarico conta normalmente ma dimezza le serie e alleggerisce i carichi.</div>
+  <div class="tiles form"><label>Tipo<select id="v-type" data-vac="type">${VTYPES.map(([k,n])=>`<option value="${k}" ${(d.type||"ferie")===k?"selected":""}>${n}</option>`).join("")}</select></label><label>Dal<input type="date" id="v-from" value="${esc(d.from)}" data-vac="from"></label><label>Al<input type="date" id="v-to" value="${esc(d.to)}" data-vac="to"></label><label>Nota (facoltativa)<input id="v-note" value="${esc(d.note)}" maxlength="80" data-vac="note"></label></div>
+  <div class="muted">Nei giorni di ferie Allena mostra la scheda a corpo libero. Da Allena puoi tornare a quella normale.</div><div class="bad" role="alert">${esc(S.vacMsg)}</div><button class="pri" data-a="savevac" ${ok?"":"disabled"}>Aggiungi ferie</button>
+  ${rows||'<div class="muted">Nessun periodo registrato.</div>'}${items.length?`<div class="muted">${days} giorni di ferie in totale</div>`:""}</div>`;
+}
+
+/* ---------- supplementi: days = giorni della settimana in cui sono previsti (0 = domenica) */
+const EVERY=[0,1,2,3,4,5,6];
+const SUPPS=[
+{id:"vitc",n:"Vitamina C",days:EVERY},
+{id:"vitd",n:"Vitamina D",days:[1],rule:"Solo il lunedì"},
+{id:"omega",n:"Omega 3",days:EVERY},
+{id:"vitb",n:"Vitamina B",days:EVERY},
+{id:"crea",n:"Creatina",days:EVERY},
+{id:"pota",n:"Potassio",days:EVERY},
+{id:"magn",n:"Magnesio",days:EVERY,when:"Prima di dormire"},
+{id:"whey",n:"Proteine in polvere",days:EVERY,rule:"Al bisogno per il target proteico"}];
+const suppCfg=()=>({over:{},log:{},...(S.config.supps||{})});
+const suppDue=(s,date)=>s.days.includes(new Date(date+"T12:00:00").getDay());
+const suppInfo=s=>({when:s.when||"",note:"",...(suppCfg().over[s.id]||{})});
+function saveSupps(fn){const c=clone(suppCfg());fn(c);const cut=iso(addDays(-120));for(const k in c.log)if(k<cut||!c.log[k].length)delete c.log[k];save("config","supps",c)}
+function suppCard(tp){
+  const t=today(),c=suppCfg(),ok=canWrite("config"),got=c.log[t]||[],todo=SUPPS.filter(s=>suppDue(s,t)),later=SUPPS.filter(s=>!suppDue(s,t)),n=todo.filter(s=>got.includes(s.id)).length;
+  const row=s=>{
+    const x=suppInfo(s),on=got.includes(s.id),ed=S.editing==="s:"+s.id,gap=s.id==="whey"&&tp<targets().prot?`Mancano ${targets().prot-tp} g di proteine nel menu di oggi`:"";
+    const meta=[x.when,s.rule,x.note,gap].filter(Boolean).map(esc).join(" · ");
+    return`<div class="item"><div class="supp"><button class="chk ${on?"on":""}" aria-pressed="${on}" aria-label="${esc(s.n)}" data-a="supp" data-v="${s.id}" ${ok?"":"disabled"}>${on?"✓":""}</button><div><b>${esc(s.n)}</b>${meta?`<div class="muted">${meta}</div>`:""}</div><button class="sm" data-a="sedit" data-v="${s.id}" aria-label="Modifica orario e nota" ${ok?"":"disabled"}>✎</button></div>${ed?`<div class="card"><label>Orario o momento<input id="se-when" value="${esc(x.when)}" maxlength="40" placeholder="es. 8:00 o dopo colazione"></label><label>Nota<input id="se-note" value="${esc(x.note)}" maxlength="120"></label><div class="row"><button class="pri sm" data-a="ssave" data-v="${s.id}">Salva</button><button class="sm" data-a="edit" data-v="">Annulla</button></div></div>`:""}</div>`};
+  const days=[...Array(7)].map((_,i)=>iso(addDays(i-6)));
+  const hist=SUPPS.map(s=>{let due=0,hit=0;
+    const cells=days.map(d=>{if(!suppDue(s,d))return'<td class="muted">–</td>';due++;const y=(c.log[d]||[]).includes(s.id);if(y)hit++;return`<td><span class="dot ${y?"y":"n"}" role="img" aria-label="${y?"preso":"non preso"}">${y?"✓":""}</span></td>`}).join("");
+    return`<tr><td>${esc(s.n)}</td>${cells}<td>${due?Math.round(hit/due*100)+"%":"–"}</td></tr>`}).join("");
+  return`<div class="card"><div class="row between"><h2>Supplementi</h2><b class="${n===todo.length?"good":"muted"}">${n}/${todo.length}</b></div><div class="muted">Spunta quando li prendi. Azzera per ricominciare.</div>${todo.map(row).join("")}
+  ${later.length?`<div class="muted">Non previsti oggi: ${later.map(s=>`<b>${esc(s.n)}</b>${s.rule?` (${esc(s.rule.toLowerCase())})`:""}`).join(", ")}</div>`:""}
+  <div class="row"><button class="sm" data-a="suppall" ${ok?"":"disabled"}>Segna tutti</button><button class="sm" data-a="suppreset" ${ok?"":"disabled"}>Azzera oggi</button></div>
+  <h3>Ultimi 7 giorni</h3><div class="scroll"><table class="hist"><tr><th></th>${days.map(d=>`<th>${DOW[new Date(d+"T12:00:00").getDay()]}</th>`).join("")}<th>%</th></tr>${hist}</table></div></div>`;
+}
+
+/* ---------- obiettivi nutrizionali, pasti mangiati, backup */
+const targets=()=>({kcal:2950,prot:160,...(S.config.targets||{})});
+const eatCfg=()=>({log:{},alt:{},none:{},...(S.config.eaten||{})});
+function saveEaten(fn){const c=clone(eatCfg());fn(c);const cut=iso(addDays(-60));for(const k in c.log)if(k<cut||!c.log[k].length)delete c.log[k];for(const k in c.alt)if(k<cut||!Object.keys(c.alt[k]).length)delete c.alt[k];for(const k in c.none)if(k<cut||!c.none[k].length)delete c.none[k];save("config","eaten",c)}
+function eatenToday(){const t=today(),c=eatCfg(),got=c.log[t]||[],alt=c.alt[t]||{};let k=0,p=0;for(const [s] of SLOTS)if(got.includes(s)){const m=alt[s]||mealFor(s,t);if(m){k+=m.k;p+=m.p}}return{k,p}}
+function targetCard(){
+  const T=targets(),ok=canWrite("config");
+  return`<div class="card"><h2>Obiettivi</h2><div class="tiles form"><label>Obiettivo kcal<input id="tg-k" inputmode="numeric" value="${T.kcal}"></label><label>Obiettivo proteine (g)<input id="tg-p" inputmode="numeric" value="${T.prot}"></label></div><button class="sm" data-a="tgsave" ${ok?"":"disabled"}>Salva obiettivi</button></div>`;
+}
+function backupCard(){
+  const ok=canWrite("config");
+  return`<div class="card"><h2>Backup dati</h2><div class="muted">Copia tutti i dati in un testo da conservare dove vuoi. Per ripristinare, incolla il testo e conferma: i dati con lo stesso id vengono sovrascritti.</div><div class="row"><button class="sm" data-a="bkcopy">Copia backup</button></div><textarea id="bk-json" rows="4" aria-label="Testo del backup" placeholder="Il backup compare qui">${esc(S.bkText)}</textarea><div class="row">${S.confirm==="restore"?'<button class="sm pri" data-a="bkgo">Conferma ripristino</button>':`<button class="sm" data-a="ask" data-v="restore" ${ok?"":"disabled"}>Ripristina da testo</button>`}</div><div class="muted" role="status">${esc(S.bkMsg)}</div></div>`;
+}
+
+/* ---------- Food Bucket List: prio 0 alta, 1 media, 2 bassa */
+const PRIO=["Priorità alta","Priorità media","Priorità bassa"];
+const bucketItems=()=>S.config.bucket?.items||[];
+function saveBucket(fn){const items=clone(bucketItems());fn(items);save("config","bucket",{items})}
+function bucketCard(){
+  const ok=canWrite("config"),f=S.bf,d=S.bdraft||{n:"",note:"",prio:1};
+  const items=bucketItems().filter(x=>f==="all"||(f==="tried")===!!x.tried).sort((a,b)=>(!!a.tried-!!b.tried)||(a.prio-b.prio)||(a.added<b.added?-1:1));
+  const rows=items.map(x=>{
+    const id=esc(x.id),slot=x.plan&&SLOTS.find(s=>s[0]===x.plan),meta=[x.note&&esc(x.note),slot&&"Nel menu · "+slot[1]].filter(Boolean).join(" · ");
+    return`<div class="item"><div class="supp"><button class="chk ${x.tried?"on":""}" aria-pressed="${!!x.tried}" aria-label="Provato" data-a="btry" data-v="${id}" ${ok?"":"disabled"}>${x.tried?"✓":""}</button><div><b>${esc(x.n)}</b>${meta?`<div class="muted">${meta}</div>`:""}</div><button class="sm" data-a="bprio" data-v="${id}" aria-label="Cambia priorità" ${ok?"":"disabled"}>${PRIO[x.prio]||PRIO[1]}</button></div>
+    <div class="row"><button class="sm" data-a="bnote" data-v="${id}" ${ok?"":"disabled"}>Nota</button>${x.plan?"":`<button class="sm" data-a="bplan" data-v="${id}" ${ok?"":"disabled"}>Aggiungi al menu</button>`}${S.confirm===x.id?`<button class="sm pri" data-a="bdel" data-v="${id}">Conferma</button>`:`<button class="sm" data-a="ask" data-v="${id}" ${ok?"":"disabled"}>Elimina</button>`}</div>
+    ${S.editing==="b:"+x.id?`<div class="card"><label>Nota<input id="bn-note" value="${esc(x.note||"")}" maxlength="160"></label><div class="row"><button class="pri sm" data-a="bnsave" data-v="${id}">Salva</button><button class="sm" data-a="edit" data-v="">Annulla</button></div></div>`:""}
+    ${S.editing==="p:"+x.id?`<div class="card"><label>In quale pasto<select id="bp-slot">${SLOTS.map(s=>`<option value="${s[0]}" ${s[0]==="cen"?"selected":""}>${s[1]}</option>`).join("")}</select></label><div class="tiles form"><label>Kcal stimate<input id="bp-k" inputmode="numeric"></label><label>Proteine (g)<input id="bp-p" inputmode="numeric"></label></div><div class="row"><button class="pri sm" data-a="bpsave" data-v="${id}">Aggiungi al menu</button><button class="sm" data-a="edit" data-v="">Annulla</button></div></div>`:""}</div>`}).join("");
+  return`<div class="card"><h2>Food Bucket List</h2><div class="muted">Piatti da provare o preparare in futuro.</div>
+  <div class="tiles form"><label>Nome del piatto<input id="bk-n" value="${esc(d.n)}" maxlength="80" data-bk="n"></label><label>Nota (facoltativa)<input id="bk-note" value="${esc(d.note)}" maxlength="160" data-bk="note"></label><label>Priorità<select id="bk-prio" data-bk="prio">${PRIO.map((p,i)=>`<option value="${i}" ${+d.prio===i?"selected":""}>${p.slice(9)[0].toUpperCase()+p.slice(10)}</option>`).join("")}</select></label></div>
+  <div class="bad" role="alert">${esc(S.bmsg)}</div><button class="pri" data-a="badd" ${ok?"":"disabled"}>Aggiungi alla lista</button>
+  <div class="row">${[["todo","Da provare"],["tried","Provati"],["all","Tutti"]].map(([k,n])=>`<button class="sm ${f===k?"on":""}" data-a="bf" data-v="${k}" aria-pressed="${f===k}">${n}</button>`).join("")}</div>
+  ${rows||'<div class="muted">Nessun piatto in questa lista.</div>'}</div>`;
+}
+
+/* ---------- guide visive degli esercizi: ExerciseGuideCard
+   Sagoma stilizzata a segmenti pieni (non a stecco): posa iniziale sfumata, posa finale piena, frecce di
+   traiettoria, angoli chiave e muscoli evidenziati. Dati: GUIDES (exercise-guides/exercise-visual-specs.json).
+   Angoli in gradi: 0 su, 90 destra, 180 giù. */
+const L={t:24,th:20,sn:20,ua:13,fa:12};
+const dirv=a=>[Math.sin(a*Math.PI/180),-Math.cos(a*Math.PI/180)];
+const adv=(p,a,l)=>{const d=dirv(a);return[p[0]+d[0]*l,p[1]+d[1]*l]};
+/* due segmenti da radice r verso il bersaglio t; s = lato in cui piega l'articolazione */
+function ik(r,t,a,b,s){
+  const dx=t[0]-r[0],dy=t[1]-r[1],d=Math.hypot(dx,dy)||.01,m=Math.min(a+b-.01,Math.max(Math.abs(a-b)+.01,d)),base=Math.atan2(dy,dx),al=Math.acos((a*a+m*m-b*b)/(2*a*m)),q=base+s*al;
+  return[[r[0]+a*Math.cos(q),r[1]+a*Math.sin(q)],[r[0]+m*Math.cos(base),r[1]+m*Math.sin(base)]];
+}
+function solve(p){
+  const hip=p.h,sh=adv(hip,p.t,L.t),head=adv(sh,p.t+(p.hd||0),9);
+  let knee,ank,elb,wr;
+  if(p.f)[knee,ank]=ik(hip,p.f,L.th,L.sn,p.ks??-1);else{knee=adv(hip,p.th,L.th);ank=adv(knee,p.sn,L.sn)}
+  if(p.w)[elb,wr]=ik(sh,p.w,L.ua,L.fa,p.es??1);else{elb=adv(sh,p.ua,L.ua);wr=adv(elb,p.fa,L.fa)}
+  const o={hip,sh,head,knee,ank,elb,wr,toe:[ank[0]+6,p.toe?91:Math.min(91,ank[1]+1)]};
+  if(p.f2)[o.knee2,o.ank2]=ik(hip,p.f2,L.th,L.sn,p.ks2??1);
+  return o;
+}
+const MUSC={lats:"Gran dorsale",traps:"Trapezio",rhomboids:"Romboidi",biceps:"Bicipiti",triceps:"Tricipiti",forearms:"Avambracci",delts_front:"Deltoide anteriore",delts_side:"Deltoide laterale",delts_rear:"Deltoide posteriore",pecs:"Pettorali",quads:"Quadricipiti",glutes:"Glutei",hamstrings:"Femorali",calves:"Polpacci",core:"Core",lowerback:"Lombari"};
+const EQUIP={barbell:"Bilanciere",dumbbell:"Manubri",cable:"Cavo",machine:"Macchina",bodyweight:"Corpo libero",bench:"Panca",bar:"Sbarra",box:"Box"};
+/*GUIDES:start*/const GUIDES=[{"id":"lat","equipment":["cable","machine"],"view":"side","start":{"h":[48,70],"t":-8,"th":90,"sn":182,"ua":8,"fa":4},"end":{"ua":208,"fa":28},"scene":{"lines":["38,74 66,74","36,74 36,91","56,66 76,66"],"cable":[52,4],"implement":"bar"},"track":[{"pt":"wr","bend":-1}],"angles":[{"joint":"elbow","pose":"end"}],"highlight":[{"seg":"torso","role":"primary"},{"seg":"uarm","role":"secondary"}],"muscles":{"primary":["lats"],"secondary":["biceps","rhomboids","delts_rear","traps"]},"steps":{"setup":"Siediti con le cosce bloccate dai cuscini, petto alto, presa neutra poco più larga delle spalle.","path":"Tira la barra verso il petto alto portando i gomiti in basso e dietro, non davanti.","control":"Pausa di un secondo, poi risali lentamente fino ad allungare bene i dorsali."},"mistake":"Buttarsi indietro e tirare con le braccia."},{"id":"pull","equipment":["bodyweight","bar"],"view":"side","start":{"h":[60,62],"t":2,"w":[62,11],"es":1,"th":190,"sn":250},"end":{"h":[60,46]},"scene":{"lines":["38,11 86,11"]},"track":[{"pt":"head","bend":0.2}],"angles":[{"joint":"elbow","pose":"end"}],"highlight":[{"seg":"torso","role":"primary"},{"seg":"uarm","role":"secondary"}],"muscles":{"primary":["lats"],"secondary":["biceps","rhomboids","traps","forearms","core"]},"steps":{"setup":"Parti appeso a braccia tese, spalle lontane dalle orecchie, glutei e addome contratti.","path":"Porta il petto verso la sbarra spingendo i gomiti nelle tasche posteriori, mento oltre la sbarra.","control":"Scendi in 2-3 secondi fino a braccia tese, senza dondolare."},"mistake":"Mezze ripetizioni e slancio con le gambe."},{"id":"ohp","equipment":["barbell"],"view":"side","start":{"h":[60,51],"t":0,"f":[58,91],"ua":165,"fa":12},"end":{"ua":6,"fa":4},"scene":{"lines":[],"implement":"bar"},"track":[{"pt":"wr","bend":1}],"angles":[{"joint":"elbow","pose":"start"}],"highlight":[{"at":"sh","r":7,"role":"primary"},{"seg":"uarm","role":"secondary"}],"muscles":{"primary":["delts_front"],"secondary":["delts_side","triceps","traps","core"]},"steps":{"setup":"In piedi, bilanciere sulla clavicola, avambracci verticali, glutei e addome duri.","path":"Spingi in verticale e fai passare la testa avanti quando il bilanciere supera la fronte.","control":"Blocca in alto con i bicipiti vicino alle orecchie, poi scendi controllando."},"mistake":"Inarcare la zona lombare."},{"id":"bench","equipment":["barbell","bench"],"view":"side","start":{"h":[60,66],"t":270,"f":[76,91],"ua":2,"fa":2},"end":{"ua":195,"fa":6},"scene":{"lines":["14,71 68,71","22,71 22,91","62,71 62,91"],"implement":"bar"},"track":[{"pt":"wr","bend":1}],"angles":[{"joint":"elbow","pose":"end"}],"highlight":[{"seg":"torso","role":"primary"},{"seg":"uarm","role":"secondary"}],"muscles":{"primary":["pecs"],"secondary":["triceps","delts_front"]},"steps":{"setup":"Scapole chiuse e basse, piedi piantati, bilanciere sopra la linea degli occhi.","path":"Scendi verso lo sterno basso con i gomiti a 45-70° dal busto e i polsi dritti.","control":"Tocca senza rimbalzare e spingi indietro e un po' in alto fino al blocco."},"mistake":"Rimbalzo sul petto o sedere che si stacca dalla panca."},{"id":"squat","equipment":["barbell"],"view":"side","start":{"h":[58,51],"t":6,"f":[60,91],"noarm":1},"end":{"h":[48,68],"t":38},"scene":{"lines":[],"implement":"bar","implementAt":"sh"},"track":[{"pt":"hip","bend":-0.6}],"angles":[{"joint":"knee","pose":"end"},{"joint":"hip","pose":"end"}],"highlight":[{"seg":"thigh","role":"primary"},{"at":"hip","r":6.5,"role":"primary"},{"seg":"torso","role":"secondary"}],"muscles":{"primary":["quads","glutes"],"secondary":["hamstrings","core","lowerback"]},"steps":{"setup":"Piedi poco più larghi delle anche, bilanciere sui trapezi, respira e blocca l'addome.","path":"Siediti tra i talloni con le ginocchia in linea con le punte e il busto stabile.","control":"Scendi in 2 secondi, risali spingendo il pavimento. Ginocchio destro: fermati se senti dolore."},"mistake":"Caricare la gamba sinistra per proteggere la destra."}];/*GUIDES:end*/
+const GUIDE=Object.fromEntries(GUIDES.map(g=>[g.id,g]));
+/* varianti che usano lo stesso schema */
+const GUIDEMAP={dbbench:"bench",chestpress:"bench",chinup:"pull",asspull:"pull",dbohp:"ohp",machohp:"ohp"};
+const guideFor=id=>GUIDE[id]||GUIDE[GUIDEMAP[id]];
+
+const RAD={torso:[6.5,5.8],neck:[2.4,2.2],thigh:[5.4,3.9],shin:[3.9,2.7],foot:[2.3,1.9],uarm:[3.7,2.9],farm:[2.9,2.3]};
+const r1=n=>Math.round(n*10)/10;
+/* segmento pieno affusolato: trapezio con due estremità arrotondate */
+function cap(a,b,[ra,rb]){
+  const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d,P=(p,n,r)=>r1(p[0]+nx*n*r)+","+r1(p[1]+ny*n*r);
+  return`<path d="M${P(a,1,ra)}L${P(b,1,rb)}L${P(b,-1,rb)}L${P(a,-1,ra)}Z"/><circle cx="${r1(a[0])}" cy="${r1(a[1])}" r="${ra}"/><circle cx="${r1(b[0])}" cy="${r1(b[1])}" r="${rb}"/>`;
+}
+const segPts=j=>({torso:[j.hip,j.sh],neck:[j.sh,j.head],thigh:[j.hip,j.knee],shin:[j.knee,j.ank],foot:[j.ank,j.toe],uarm:[j.sh,j.elb],farm:[j.elb,j.wr]});
+function body(j,p){
+  const s=segPts(j),parts=[];
+  if(j.knee2)parts.push(`<g class="eg-far">${cap(j.hip,j.knee2,RAD.thigh)}${cap(j.knee2,j.ank2,RAD.shin)}</g>`);
+  for(const k of ["torso","neck","thigh","shin","foot"])parts.push(cap(...s[k],RAD[k]));
+  if(!p.noarm)for(const k of ["uarm","farm"])parts.push(cap(...s[k],RAD[k]));
+  parts.push(`<circle cx="${r1(j.head[0])}" cy="${r1(j.head[1])}" r="5.6"/>`);
+  return`<g class="eg-body">${parts.join("")}</g>`;
+}
+const jpt=(j,k)=>({sh:j.sh,hip:j.hip,knee:j.knee,elb:j.elb,wr:j.wr,ank:j.ank,head:j.head})[k];
+function arrow(p,q,bend,uid){
+  const dx=q[0]-p[0],dy=q[1]-p[1];if(Math.hypot(dx,dy)<3)return"";
+  const k=(bend??1)*.3,cx=(p[0]+q[0])/2-dy*k,cy=(p[1]+q[1])/2+dx*k;
+  return`<path class="eg-ar" d="M${r1(p[0])},${r1(p[1])}Q${r1(cx)},${r1(cy)} ${r1(q[0])},${r1(q[1])}" marker-end="url(#${uid}-ah)"/>`;
+}
+const ANG={elbow:j=>[j.sh,j.elb,j.wr],knee:j=>[j.hip,j.knee,j.ank],hip:j=>[j.sh,j.hip,j.knee],shoulder:j=>[j.hip,j.sh,j.elb]};
+/* arco e valore dell'angolo interno nell'articolazione */
+function angle(j,joint){
+  const [a,c,b]=ANG[joint](j),u=[a[0]-c[0],a[1]-c[1]],v=[b[0]-c[0],b[1]-c[1]],lu=Math.hypot(...u)||1,lv=Math.hypot(...v)||1,uh=[u[0]/lu,u[1]/lu],vh=[v[0]/lv,v[1]/lv];
+  const deg=Math.round(Math.acos(Math.max(-1,Math.min(1,uh[0]*vh[0]+uh[1]*vh[1])))*180/Math.PI),cr=uh[0]*vh[1]-uh[1]*vh[0],R=9;
+  const bs=[uh[0]+vh[0],uh[1]+vh[1]],lb=Math.hypot(...bs)||1,lx=c[0]+bs[0]/lb*(R+7),ly=c[1]+bs[1]/lb*(R+7)+2;
+  return`<path class="eg-arc" d="M${r1(c[0]+uh[0]*R)},${r1(c[1]+uh[1]*R)}A${R},${R} 0 0 ${cr>0?1:0} ${r1(c[0]+vh[0]*R)},${r1(c[1]+vh[1]*R)}"/><text class="eg-ang" x="${r1(lx)}" y="${r1(ly)}" text-anchor="middle">${deg}°</text>`;
+}
+function guideSvg(g,name){
+  const A=g.start,B={...A,...g.end},ja=solve(A),jb=solve(B),uid="eg-"+g.id,sc=g.scene||{},at=sc.implementAt||"wr";
+  const impl=j=>sc.implement?`<circle class="eg-eq" cx="${r1(jpt(j,at)[0])}" cy="${r1(jpt(j,at)[1])}" r="${sc.implement==="db"?3:4.2}"/>`:"";
+  const cable=(j,cls)=>sc.cable?`<line class="${cls}" x1="${sc.cable[0]}" y1="${sc.cable[1]}" x2="${r1(jpt(j,at)[0])}" y2="${r1(jpt(j,at)[1])}"/>`:"";
+  const hl=(g.highlight||[]).map(h=>{const cls=h.role==="primary"?"eg-hp":"eg-hs";
+    if(h.seg)return`<g class="${cls}">${cap(...segPts(jb)[h.seg],RAD[h.seg])}</g>`;
+    const p=jpt(jb,h.at);return`<circle class="${cls}" cx="${r1(p[0])}" cy="${r1(p[1])}" r="${h.r}"/>`}).join("");
+  const arrows=(g.track||[]).map(t=>arrow(jpt(ja,t.pt),jpt(jb,t.pt),t.bend,uid)).join("");
+  const angs=(g.angles||[]).map(a=>angle(a.pose==="start"?ja:jb,a.joint)).join("");
+  return`<svg viewBox="0 0 120 100" role="img" aria-label="Schema: ${esc(name)}, dalla posizione iniziale a quella finale"><defs><marker id="${uid}-ah" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path class="eg-ahp" d="M0,0L6,3L0,6Z"/></marker></defs>
+  <line class="eg-sc" x1="6" y1="92" x2="114" y2="92"/>${(sc.lines||[]).map(p=>`<polyline class="eg-sc" points="${p}"/>`).join("")}
+  <g class="eg-ghost">${cable(ja,"eg-cb")}${body(ja,A)}${impl(ja)}</g>${cable(jb,"eg-cb")}${body(jb,B)}${hl}${impl(jb)}${arrows}${angs}</svg>`;
+}
+/* ExerciseGuideCard: nome, attrezzatura, schema, esecuzione in 3 punti, muscoli primari e secondari */
+function ExerciseGuideCard(id){
+  const x=exInfo(id),g=guideFor(id);
+  const sh=[];for(const [m,ids] of Object.entries(MUSCLE))if(ids.includes(id))sh.push([m,1]);sh.push(...(SECOND[id]||[]));
+  const nm=x.n||id,eqg=/manubr/i.test(nm)?"Manubri":/cavo|pulley|lat machine/i.test(nm)?"Cavo":/bilanciere|squat|stacco|panca|military/i.test(nm)?"Bilanciere":/trazioni|plank|crunch|piegamenti|dip/i.test(nm)?"Corpo libero":"Macchina";
+  const equip=g?g.equipment.map(e=>EQUIP[e]||e):x.home?["Corpo libero"]:[eqg];
+  const mus=g?{p:g.muscles.primary.map(m=>MUSC[m]||m),s:g.muscles.secondary.map(m=>MUSC[m]||m)}:{p:sh.filter(a=>a[1]===1).map(a=>a[0]),s:sh.filter(a=>a[1]<1).map(a=>a[0])};
+  const st=g?[g.steps.setup,g.steps.path,g.steps.control]:(x.f||[]).slice(0,3),bad=g?g.mistake:x.e,lab=["Setup","Traiettoria","Controllo"];
+  return`<div class="eg" role="group" aria-label="Guida: ${esc(nm)}"><div class="eg-h"><b>${esc(nm)}</b><span class="row">${equip.map(e=>`<span class="eg-chip">${esc(e)}</span>`).join("")}</span></div>
+  <ol class="eg-steps">${st.map((t,i)=>t?`<li><span class="eg-n">${i+1}</span><span>${g?`<b>${lab[i]}</b> · `:""}${esc(t)}</span></li>`:"").join("")}</ol>
+  ${bad?`<div class="muted"><b class="bad">Evita:</b> ${esc(bad)}</div>`:""}
+  <div class="eg-m">${mus.p.length?`<span class="muted">Primari</span>${mus.p.map(m=>`<span class="eg-b p">${esc(m)}</span>`).join("")}`:""}${mus.s.length?`<span class="muted">Secondari</span>${mus.s.map(m=>`<span class="eg-b s">${esc(m)}</span>`).join("")}`:""}</div></div>`;
+}
+
+/* ---------- presenze e assenze */
+const dayName=(k,date)=>k==="MT"?"Muay Thai":routineOn(k,date||today()).name;
+const busy=()=>new Set(S.config.calendar?.busy||[]);
+function weekDate(date,dow){const d=new Date(date+"T12:00:00");d.setDate(d.getDate()-(d.getDay()+6)%7+(dow+6)%7);return iso(d)}
+/* giorno effettivo della scheda nella settimana di "date" */
+/* piano della settimana di "date": una seduta con turno al mattino va nel primo giorno libero (martedì, poi sabato) */
+function weekPlan(date){
+  const R=routines(),b=busy(),out={},own=new Set(Object.values(R).map(r=>weekDate(date,r.dow)));
+  for(const k of Object.keys(R).sort((x,y)=>(R[x].dow+6)%7-(R[y].dow+6)%7)){
+    const d=weekDate(date,R[k].dow);out[k]=d;
+    if(!b.has(d))continue;
+    const alt=[2,6].map(dw=>weekDate(date,dw)).find(c=>!b.has(c)&&!onVac(c)&&!own.has(c)&&!Object.values(out).includes(c));
+    if(alt)out[k]=alt;
+  }
+  return out;
+}
+const dayFor=(k,date)=>weekPlan(date)[k];
+function scheduled(date){
+  if(onVac(date))return[];
+  const from=weekDate(date,1),to=weekDate(date,0),done=list("workouts").filter(w=>w.done&&w.date>=from&&w.date<=to);
+  return Object.keys(routines()).filter(k=>dayFor(k,date)===date&&!done.some(w=>w.day===k&&w.date!==date));
+}
+/* palestra saltata da lunedì a sabato: recupero la domenica. La Muay Thai non si sposta */
+function makeups(date){
+  if(new Date(date+"T12:00:00").getDay()!==0||onVac(date))return[];
+  const R=routines(),from=weekDate(date,1),week=list("workouts").filter(w=>w.date>=from&&w.date<date&&R[w.day]);
+  return[...new Set(week.filter(w=>w.skipped).map(w=>w.day))].filter(k=>!week.some(w=>w.day===k&&w.done));
+}
+function expected(date){
+  const out=[...new Set([...scheduled(date),...makeups(date)])];
+  if(MTDOW.includes(new Date(date+"T12:00:00").getDay())&&!onVac(date)&&!homeOn(date))out.push("MT");
+  return out;
+}
+function pendingSessions(){
+  const out=[],all=list("workouts");
+  for(let i=13;i>=0;i--){const date=iso(addDays(-i));if(date<START)continue;
+    const mk=makeups(date);
+    for(const k of expected(date)){if(date<today()&&mk.includes(k))continue;
+      if(date===today()&&new Date().getHours()<(k==="MT"?20:9))continue;
+      if(!all.some(w=>w.date===date&&(w.done||w.skipped)&&(mk.includes(k)?w.day===k:(w.day==="MT")===(k==="MT"))))out.push({date,k})}}
+  return out;
+}
+function cheer(w){
+  let pr="";
+  for(const [id,e] of Object.entries(w.entries||{})){
+    const old=history(id,w.id).flatMap(s=>s.sets.map(x=>x.kg||0)),now=Math.max(0,...(e.sets||[]).filter(s=>s?.done).map(s=>s.kg||0));
+    if(old.length&&now>Math.max(...old))pr=" Nuovo record su "+exInfo(id).n+": "+fmt(now)+" kg!";
+  }
+  return CHEERS[Math.floor(Math.random()*CHEERS.length)]+pr;
+}
+const reasonButtons=yes=>Object.keys(REASONS).filter(r=>JUSTIFIED.includes(r)===yes).map(r=>`<button class="sm ${S.reason===r?"on":""}" data-a="reason" data-v="${r}">${r}</button>`).join("");
+const absForm=()=>`<span class="muted">Giustificate</span><div class="row">${reasonButtons(true)}</div><span class="muted">Non giustificate</span><div class="row">${reasonButtons(false)}</div><div class="bad" role="alert">${esc(S.absMsg)}</div><button class="pri" data-a="saveabs">Salva assenza</button>`;
+function dayPanel(){
+  const date=S.pick;if(!date)return"";
+  if(date>today())return`<div><b>${dmy(date)}</b> · ${expected(date).map(k=>esc(dayName(k,date))).join(" e ")||(onVac(date)?"ferie":"riposo")}</div><button class="sm" data-a="closeday">Chiudi</button>`;
+  const R=routines(),ok=canWrite("workouts"),mine=list("workouts").filter(w=>w.date===date);
+  const trained=mine.some(w=>w.day!=="MT"&&w.done);
+  const keys=[...new Set([...expected(date),...mine.map(w=>w.day)])].filter(k=>k==="MT"||R[k]&&(!trained||mine.some(w=>w.day===k)));
+  if(!keys.some(k=>k!=="MT"))keys.unshift(R[S.pickGym]?S.pickGym:"A");
+  const extra=!expected(date).some(k=>k!=="MT")&&!mine.some(w=>w.day!=="MT");
+  return`<div style="display:grid;gap:8px"><h3>${dmy(date)}</h3>${onVac(date)?`<div class="muted"><b>${esc(vtLabel(vacOn(date).type))}</b> · giorno escluso dal calcolo</div>${vacOn(date).note?`<div class="muted">${esc(vacOn(date).note)}</div>`:""}`:""}${deloadOn(date)?'<div class="muted"><b>Scarico</b> · serie dimezzate</div>':""}${extra?`<label>Quale allenamento in palestra<select id="pickgym">${Object.keys(R).map(k=>`<option value="${esc(k)}" ${k===keys[0]?"selected":""}>${esc(R[k].name)}</option>`).join("")}</select></label>`:""}${keys.map(k=>{
+    const id=date+"_"+k,w=S.workouts[id],key=date+"|"+k,can=k!=="MT"||expected(date).includes("MT");
+    return`<div style="border-top:1px solid var(--line);padding-top:8px;display:grid;gap:8px"><div class="row between"><b>${esc(dayName(k,date))}</b><span class="${w?.done?"good":w?.skipped?"warn":"muted"}">${w?.done?"Presente":w?.skipped?"Assente":"Non segnato"}</span></div><div class="row"><button class="sm ${w?.done?"on":""}" data-a="present" data-v="${esc(key)}" ${ok?"":"disabled"}>Presente</button>${can?`<button class="sm ${w?.skipped||S.absent===key?"on":""}" data-a="absent" data-v="${esc(key)}" ${ok?"":"disabled"}>Assente</button>`:""}${w?`<button class="sm ${S.confirm===id?"pri":""}" data-a="${S.confirm===id?"delw":"ask"}" data-v="${esc(id)}">${S.confirm===id?(Object.values(w.entries||{}).some(e=>e.sets?.some(x=>x?.done))?"Conferma: cancella anche le serie":"Conferma"):"Togli"}</button>`:""}${k!=="MT"?`<button class="sm" data-a="logpast" data-v="${esc(key)}">Registra serie</button>`:""}</div>${S.absent===key?absForm():""}</div>`}).join("")}<button class="sm" data-a="closeday">Chiudi</button></div>`;
+}
+/* sedute previste, fatte e saltate per settimana (lun-dom). Escluse: ferie/infortunio/viaggio e assenze giustificate.
+   Una seduta di palestra recuperata in un altro giorno della stessa settimana conta come fatta; una Muay Thai extra sostituisce una saltata. */
+function weekStat(mon){
+  const R=routines(),sun=weekDate(mon,0),t=today(),ws=list("workouts").filter(w=>w.date>=mon&&w.date<=sun),plan=weekPlan(mon),o={P:0,D:0,X:0,B:0,U:0};
+  const settle=(done,sk,d)=>{
+    if(done){o.P++;o.D++;if(done.blank)o.B++;return}
+    if(sk&&!unjust(sk)){o.X++;return}
+    if(d>=t&&!sk)return;
+    o.P++;if(sk)o.U++;
+  };
+  for(const k of Object.keys(R)){const d=plan[k];if(d<START||onVac(d))continue;
+    const done=ws.find(w=>w.day===k&&w.done);
+    if(!done&&d>t)continue;
+    settle(done,ws.find(w=>w.day===k&&w.skipped),d)}
+  const extras=ws.filter(w=>w.day==="MT"&&w.done&&!MTDOW.includes(new Date(w.date+"T12:00:00").getDay()));
+  for(const dow of MTDOW){const d=weekDate(mon,dow);if(d<START||d>t||onVac(d)||homeOn(d))continue;
+    const own=ws.find(w=>w.day==="MT"&&w.date===d),done=own?.done?own:extras.shift();
+    settle(done||null,ws.find(w=>w.day==="MT"&&w.date===d&&w.skipped),d)}
+  return o;
+}
+function stats(){
+  const t=today(),tot={P:0,D:0,X:0,B:0,U:0};
+  for(let m=weekDate(START,1);m<=t;m=iso(new Date(new Date(m+"T12:00:00").getTime()+7*864e5))){const s=weekStat(m);for(const k in tot)tot[k]+=s[k]}
+  return tot;
+}
+function attendance(){
+  const all=list("workouts"),p=all.filter(w=>w.done).length,st=stats(),miss=st.P-st.D,unm=Math.max(0,miss-st.U),pend=pendingSessions(),vn=vacOn(today()),ok=canWrite("workouts");
+  const notes=[st.X&&`${st.X} giustificate escluse`,unm&&`${unm} senza segnatura`,st.B&&`${st.B} senza serie`,"Costanza = fatte / previste, senza ferie e giustificate"].filter(Boolean).join(" · ");
+  const rows=pend.map(({date,k})=>{const key=date+"|"+k,open=S.absent===key&&S.pick!==date;
+    return`<div style="border-top:1px solid var(--line);padding-top:8px;display:grid;gap:8px"><div class="row between"><span><b>${date===today()?"Oggi":dmy(date)}</b> · ${esc(dayName(k,date))}</span><span class="row"><button class="sm" data-a="present" data-v="${esc(key)}" ${ok?"":"disabled"}>C'ero</button><button class="sm ${open?"on":""}" data-a="absent" data-v="${esc(key)}" ${ok?"":"disabled"}>Salto</button></span></div>
+    ${open?absForm():""}</div>`}).join("");
+  return`<div class="card"><h2>Presenze</h2><div class="tiles three"><div class="tile"><b class="good">${p}</b>presenze</div><div class="tile"><b class="${miss?"warn":""}">${miss}</b>assenze</div><div class="tile"><b>${st.P?Math.round(st.D/st.P*100)+"%":"–"}</b>costanza</div></div><div class="muted">${notes}</div>${vn?`<div class="muted"><b>${esc(vtLabel(vn.type))}</b> fino al ${dmy(vn.to)}: nessun recupero in arretrato</div>`:""}${rows||'<div class="muted">Tutto segnato.</div>'}<button class="sm" data-a="tab" data-v="schede">Ferie e stop</button></div>`;
+}
+const KEEP=["comment","pain","report","swap","skip","later","plan"];
+function saveAbsence(){
+  const [date,k]=S.absent.split("|"),reason=S.reason;
+  if(!reason){S.absMsg="Scegli un motivo.";return render()}
+  const id=date+"_"+k,row={id,date,day:k,title:dayName(k,date),entries:S.workouts[id]?.entries||{},done:false,skipped:true,reason,note:"Motivo: "+reason,reply:REASONS[reason]};
+  for(const f of KEEP)if(S.workouts[id]?.[f])row[f]=S.workouts[id][f];
+  const sun=weekDate(date,0);
+  save("workouts",id,row);S.cheer=row.reply+(k!=="MT"&&date<sun&&sun>=today()?" Puoi recuperarlo domenica "+dmy(sun)+".":"");S.absent=null;S.reason="";S.absMsg="";render();
+}
+
+/* ---------- grafici generali */
+function muscleChart(){
+  const mon=iso(addDays(-(new Date().getDay()+6)%7)),wk=list("workouts").filter(w=>w.date>=mon&&!w.skipped),plan=Object.values(routines()).flatMap(r=>r.ex);
+  const share=id=>{const o=[];for(const [m,ids] of Object.entries(MUSCLE))if(ids.includes(id))o.push([m,1]);o.push(...(SECOND[id]||[]));return o.length?o:[["Altro",1]]};
+  const acc={},add=(m,k,v)=>{(acc[m]=acc[m]||{plan:0,done:0})[k]+=v};
+  for(const e of plan)for(const [m,f] of share(e[0]))add(m,"plan",e[1]*f);
+  for(const w of wk)for(const [id,en] of Object.entries(w.entries||{})){const n=(en.sets||[]).filter(s=>s?.done).length;if(n)for(const [m,f] of share(id))add(m,"done",n*f)}
+  const rows=[...Object.keys(MUSCLE),"Altro"].filter(m=>acc[m]).map(m=>({name:m,plan:acc[m].plan,done:acc[m].done}));
+  const max=Math.max(1,...rows.map(r=>Math.max(r.plan,r.done)));
+  return`<div class="card"><h2>Muscoli allenati questa settimana</h2><div class="muted">Serie fatte (arancione) rispetto a quelle in scheda (grigio).</div>${rows.map(r=>`<div><div class="row between"><span>${r.name}</span><span class="muted">${fmt(r.done)}/${fmt(r.plan)} serie</span></div><div style="height:14px;background:var(--bg);border-radius:4px;position:relative"><div style="position:absolute;inset:0 auto 0 0;width:${r.plan/max*100}%;background:var(--line);border-radius:4px"></div><div style="position:absolute;inset:0 auto 0 0;width:${r.done/max*100}%;background:var(--acc);border-radius:4px"></div></div></div>`).join("")}</div>`;
+}
+function overview(){
+  const all=list("workouts"),first={},weeks=[];
+  const lifted=all.filter(w=>!w.skipped);
+  for(let i=11;i>=0;i--){const d=addDays(-(new Date().getDay()+6)%7-7*i),from=iso(d);d.setDate(d.getDate()+6);if(iso(d)>=START)weeks.push({from,to:iso(d)})}
+  for(const w of lifted)for(const [id,e] of Object.entries(w.entries||{})){const v=Math.max(0,...(e.sets||[]).filter(s=>s?.done).map(e1rm));if(v&&!first[id])first[id]=v}
+  const vol=[],str=[],att=[],kg=[];
+  for(const {from,to} of weeks){
+    const wk=all.filter(w=>w.date>=from&&w.date<=to);let v=0;const best={};
+    for(const w of wk.filter(w=>!w.skipped))for(const [id,e] of Object.entries(w.entries||{}))for(const s of e.sets||[])if(s?.done){v+=(s.kg||0)*(s.reps||0);best[id]=Math.max(best[id]||0,e1rm(s))}
+    const ch=Object.entries(best).filter(([id])=>first[id]).map(([id,b])=>(b/first[id]-1)*100),ws=weekStat(from),body=list("body").filter(b=>b.date<=to&&b.weight!=null).pop();
+    if(v)vol.push({d:from,v:Math.round(v/100)/10});
+    if(ch.length)str.push({d:from,v:Math.round(ch.reduce((x,y)=>x+y,0)/ch.length*10)/10});
+    if(ws.P)att.push({d:from,v:Math.round(ws.D/ws.P*100)});
+    if(body)kg.push({d:from,v:+body.weight});
+  }
+  const part=(t,pts,u)=>`<div><h3>${t}</h3>${chart(pts,u)}</div>`;
+  return`<div class="card"><h2>Andamento generale</h2><div class="muted">Ultime 12 settimane, un punto per settimana.</div><div class="two">${part("Forza media, variazione",str,"%")}${part("Volume sollevato",vol,"t")}${part("Presenze",att,"%")}${part("Peso corporeo",kg,"kg")}</div></div>`;
+}
+const _lc={};
+const list=k=>(_lc[k]&&_lc[k].src===S[k]?_lc[k]:(_lc[k]={src:S[k],v:Object.values(S[k]).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)})).v.slice();
+const canWrite=c=>offline||!!S.ready[c];
+const en=()=>S.config.prefs?.lang==="en";
+function banner(t){const b=$("#banner");b.textContent=en()?tr(t):t;b.style.display=t?"block":"none"}
+
+/* Il database non accetta liste dentro liste: le righe diventano oggetti */
+function pack(id,d){
+  const o=clone(d);
+  if(id==="routines")for(const k in o.days)o.days[k].ex=o.days[k].ex.map(e=>({v:e}));
+  if(id==="meals")for(const s in o.custom)o.custom[s].forEach(m=>m.i=m.i.map(([n,q,u])=>({n,q,u})));
+  return o;
+}
+function unpack(id,d){
+  const o=clone(d);
+  if(id==="routines")for(const k in o.days)o.days[k].ex=o.days[k].ex.map(e=>e.v);
+  if(id==="meals")for(const s in o.custom||{})o.custom[s].forEach(m=>m.i=m.i.map(x=>[x.n,x.q,x.u]));
+  return o;
+}
+/* una scrittura alla volta per documento */
+const queue={};
+const failed=new Set(),latest={};
+function flush(k,out,n){
+  queue[k]=(queue[k]||Promise.resolve()).then(()=>out===null?db.doc(k).delete():db.doc(k).set(out)).then(()=>{
+    failed.delete(k);const b=$("#banner");if(!failed.size&&b.dataset.save){delete b.dataset.save;banner("")}
+  }).catch(e=>{
+    failed.add(k);banner("Salvataggio non riuscito ("+(e.code||e.message||"errore")+"). Riprovo da solo: controlla la connessione.");$("#banner").dataset.save="1";
+    if(n<4)setTimeout(()=>{if(latest[k]===out)flush(k,out,n+1)},4000*(n+1));
+  });
+}
+function save(col,id,data){
+  if(data===null)delete S[col][id];else S[col][id]=data;
+  _lc[col]=null;
+  if(!db)return;
+  const k=col+"/"+id,out=data===null?null:col==="config"?pack(id,data):clone(data);
+  latest[k]=out;flush(k,out,0);
+}
+
+/* ---------- carichi */
+function history(exId,skip){
+  const out=[];
+  for(const w of list("workouts")){
+    if(w.id===skip||w.skipped)continue;
+    const e=w.entries?.[exId];if(!e)continue;
+    const sets=(e.sets||[]).filter(s=>s&&s.done);
+    if(sets.length)out.push({date:w.date,sets,feel:e.feel});
+  }
+  return out;
+}
+const daysBetween=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+/* carico consigliato dall'ultima seduta; dopo una pausa, un infortunio o in scarico riparte più leggero */
+function suggest(item,wid){
+  const [id,,lo,hi]=item,x=exInfo(id),date=String(wid).slice(0,10),all=history(id,wid),usual=all.filter(h=>!deloadOn(h.date)),hs=deloadOn(date)||!usual.length?all:usual,last=hs.pop(),before=hs.pop();
+  if(!last)return{kg:null,why:x.bw?"Prima volta: corpo libero, lascia 2 ripetizioni di margine.":"Prima volta: sali a piccoli passi finché ti restano 2-3 ripetizioni di margine."};
+  const raw=Math.max(...last.sets.map(s=>s.kg||0)),reps=last.sets.map(s=>s.reps||0),step=x.step;
+  const prev="Il "+dmy(last.date)+": "+last.sets.map(s=>fmt(s.kg||0)+"×"+(s.reps||0)).join(", ")+". ";
+  const gap=Math.max(0,daysBetween(last.date,date)),inj=vacs().some(v=>v.type==="infortunio"&&v.to<=date&&daysBetween(v.to,date)<=21),dl=deloadOn(date);
+  const f=Math.min(gap>28?.8:gap>14?.9:1,inj?.8:1)*(dl?.9:1),round=v=>step?Math.max(0,Math.round(v/step)*step):v;
+  const down=p=>round(raw*p);
+  if(last.feel==="dolore")return{kg:down(.85),dir:"giù",why:prev+"Hai segnato dolore: scendi. Se torna, salta l'esercizio e senti il fisio."};
+  if(f<1&&raw>0)return{kg:round(raw*f),dir:"giù",why:prev+(dl?"Settimana di scarico: carichi più leggeri.":inj?"Rientro dopo uno stop: riparti più leggero.":"Sono passati "+gap+" giorni: riparti più leggero.")};
+  if(reps.some(r=>r<lo)){
+    /* si scende solo se mancano 2 o più ripetizioni, o se succede due volte di fila */
+    const much=reps.some(r=>r<=lo-2),twice=before&&before.sets.some(s=>(s.reps||0)<lo)&&Math.max(...before.sets.map(s=>s.kg||0))>=raw;
+    if(!much&&!twice)return{kg:raw,why:prev+"Poco sotto le "+lo+" ripetizioni: riprova con lo stesso carico."};
+    return{kg:down(.93),dir:raw?"giù":"",why:prev+"Sotto le "+lo+" ripetizioni: abbassa il carico."};
+  }
+  if(reps.every(r=>r>=hi)&&last.feel!=="duro")return{kg:raw+step,dir:step?"su":"",why:prev+(step?"Hai chiuso tutte le serie a "+hi+": aumenta.":"Obiettivo raggiunto: rallenta la discesa.")};
+  return{kg:raw,why:prev+"Stesso carico, punta a una ripetizione in più."};
+}
+function plates(x,kg){
+  if(!x.bar||kg==null||kg<x.bar)return"";
+  let side=(kg-x.bar)/2;const out=[];
+  for(const [p,c,h] of [[25,"#c81f25",46],[20,"#1d5cb8",46],[15,"#8f6600",40],[10,"#1f7a45",34],[5,"#555",28],[2.5,"#222",24],[1.25,"#777",20]])
+    while(side>=p-.001){out.push(`<span class="plate" style="background:${c};height:${h}px">${fmt(p)}</span>`);side-=p}
+  return`<div class="plates"><span class="muted">Per lato (barra ${x.bar} kg):</span> ${out.join("")||'<span class="muted">solo barra</span>'}</div>`;
+}
+
+/* ---------- scarico automatico: se in una settimana intera almeno metà degli esercizi (minimo 4) va peggio della volta prima
+   (peso o ripetizioni in calo, o meno serie), la settimana in corso diventa di scarico */
+function struggles(mon){
+  const sun=weekDate(mon,0),ws=list("workouts").filter(w=>!w.skipped&&w.date>=mon&&w.date<=sun&&!deloadOn(w.date)&&planOf(w.day,w.date)!=="home");
+  const last={};for(const w of ws)for(const [id,e] of Object.entries(w.entries||{}))if((e.sets||[]).some(x=>x?.done))last[id]=1;
+  let seen=0,bad=[];
+  for(const id of Object.keys(last)){
+    const h=history(id).filter(x=>!deloadOn(x.date)),now=h.filter(x=>x.date>=mon&&x.date<=sun).pop(),old=h.filter(x=>x.date<mon).pop();
+    if(!now||!old)continue;
+    seen++;
+    const top=a=>Math.max(...a.sets.map(x=>x.kg?e1rm(x):x.reps||0));
+    if(top(now)<top(old)*.97||now.sets.length<old.sets.length)bad.push(id);
+  }
+  return{seen,bad};
+}
+function autoDeload(){
+  if(!S.ready.workouts||!S.ready.config||!canWrite("config"))return;
+  const mon=weekDate(today(),1),d=new Date(mon+"T12:00:00");d.setDate(d.getDate()-7);const prev=iso(d);
+  if(prev<START||S.config.auto?.checked===mon)return;
+  const {seen,bad}=struggles(prev);
+  d.setDate(d.getDate()-14);const recent=vacs().some(v=>v.type==="scarico"&&v.to>=iso(d));
+  save("config","auto",{checked:mon});
+  if(recent||bad.length<4||bad.length*2<seen||homeOn(today()))return;
+  save("config","vacation",{items:[...vacs(),{id:"auto-"+mon,from:mon,to:weekDate(mon,0),type:"scarico",note:"Automatico: "+bad.length+" esercizi su "+seen+" in calo"}]});
+}
+const autoCard=()=>{const v=vacs().find(x=>String(x.id).startsWith("auto-")&&today()>=x.from&&today()<=x.to);
+  return v?`<div class="card warn" role="status"><b>Settimana di scarico attivata</b><span class="muted">La settimana scorsa ${esc(v.note.replace("Automatico: ",""))}: metà serie e carichi più leggeri fino a domenica.</span><button class="sm" data-a="delvac" data-v="${esc(v.id)}">Annulla scarico</button></div>`:""};
+
+/* ---------- timer */
+let tEnd=0,tInt=null,actx=null;
+function beep(){try{for(const d of [0,.25,.5]){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(actx.destination);o.start(actx.currentTime+d);o.stop(actx.currentTime+d+.15)}}catch(e){}try{navigator.vibrate?.(400)}catch(e){}}
+function run(){clearInterval(tInt);$("#timer").style.display="flex";$("#timer").classList.remove("over");$("#tlabel").textContent=en()?"Rest":"Recupero";tInt=setInterval(tick,250);tick()}
+function startTimer(sec){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}tEnd=Date.now()+sec*1000;run()}
+function tick(){
+  const s=Math.max(0,Math.ceil((tEnd-Date.now())/1000));
+  $("#tval").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+  if(!s){clearInterval(tInt);$("#timer").classList.add("over");$("#tlabel").textContent=en()?"Go":"Vai";beep()}
+}
+
+/* ---------- viste */
+function nextDay(){
+  for(let i=0;i<60;i++){const x=addDays(i),d=iso(x),mk=makeups(d);
+    const k=[...scheduled(d),...mk].find(k=>!(S.workouts[d+"_"+k]?.done||S.workouts[d+"_"+k]?.skipped));
+    if(k){const why=mk.includes(k)?"Recupero":routines()[k].dow!==x.getDay()?"Spostato per il turno di lavoro":"";return{k,i,dow:x.getDay(),why}}}
+  return{k:"A",i:0,dow:1,why:""};
+}
+function calendar(){
+  const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+S.month);
+  const y=base.getFullYear(),m=base.getMonth(),n=new Date(y,m+1,0).getDate(),off=(base.getDay()+6)%7,all=list("workouts").filter(w=>w.done);
+  let h=(en()?["M","T","W","T","F","S","S"]:["L","M","M","G","V","S","D"]).map(d=>`<div class="h">${d}</div>`).join("")+'<div class="h"></div>'.repeat(off);
+  for(let i=1;i<=n;i++){const d=iso(new Date(y,m,i)),t=all.filter(w=>w.date===d),g=t.some(w=>w.day!=="MT"),mt=t.some(w=>w.day==="MT");
+    const sk=list("workouts").some(w=>w.date===d&&w.skipped),ex=d<today()?[...scheduled(d),...(MTDOW.includes(new Date(y,m,i).getDay())&&!onVac(d)&&!homeOn(d)?["MT"]:[])]:expected(d),pg=ex.some(k=>k!=="MT"),pm=ex.includes("MT");
+    const marks=list("workouts").filter(w=>w.date===d&&(w.done||w.skipped));
+    const planned=(pg?1:0)+(pm?1:0),did=(g?1:0)+(mt?1:0);
+    const wanted=(pg||marks.some(w=>w.day!=="MT")?1:0)+(pm||marks.some(w=>w.day==="MT")?1:0);
+    const forgot=d<today()&&d>=START&&(pg&&!marks.some(w=>w.day!=="MT")||pm&&!marks.some(w=>w.day==="MT"));
+    const mk=makeups(d),gymMarks=marks.filter(w=>w.day!=="MT");
+    const keys=new Set([...mk,...gymMarks.map(w=>w.day)]),doneKeys=new Set(gymMarks.filter(w=>w.done).map(w=>w.day));
+    const half=mk.length&&doneKeys.size<keys.size;
+    const mixed=marks.some(w=>w.skipped&&!unjust(w))&&(marks.some(unjust)||forgot);
+    const gymRed=marks.some(w=>w.day!=="MT"&&unjust(w))||d<today()&&d>=START&&pg&&!marks.some(w=>w.day!=="MT");
+    const state=did?(did>=wanted&&!half?"gold":"silver"):onVac(d)?"vac":mixed?(gymRed?"mix":"mixb"):marks.some(unjust)||forgot?"miss":sk?"skip":pg&&pm?"pb":pg?"pg":pm?"pm":"";
+    const word={vac:", ferie",gold:", tutto fatto",silver:", fatto in parte",skip:", assenza giustificata",miss:", assenza non giustificata",mix:", palestra non giustificata, Muay Thai giustificata",mixb:", Muay Thai non giustificata, palestra giustificata"}[state]||"";
+    h+=`<button class="d ${state}${d===today()?" today":""}${d===S.pick?" sel":""}" data-a="pick" data-v="${d}" aria-label="${dmy(d)}${pg?", palestra":""}${pm?", Muay Thai":""}${word}">${i}${did?'<span class="star" aria-hidden="true">★</span>':""}</button>`}
+  const mine=all.filter(w=>w.date.startsWith(iso(base).slice(0,7)));
+  return`<div class="card"><div class="row between"><h2>${esc(base.toLocaleDateString(en()?"en-GB":"it-IT",{month:"long",year:"numeric"}))}</h2><span class="row"><button class="sm" data-a="month" data-v="-1" aria-label="Mese precedente">‹</button><button class="sm" data-a="month" data-v="1" aria-label="Mese successivo">›</button></span></div><div class="cal">${h}</div><button class="sm" data-a="legend" aria-expanded="${S.legend}">Legenda</button>${S.legend?`<table class="legend" aria-label="Legenda del calendario">${[
+  ['border:4px solid var(--gymc)','','Palestra'],
+  ['border:4px solid var(--muayc)','','Muay Thai'],
+  ['border:4px solid;border-color:var(--gymc) var(--muayc) var(--muayc) var(--gymc)','','Entrambe in programma'],
+  ['background:#f7d765;border:2px solid #c99700;color:#6b4e00','★','Tutto fatto'],
+  ['background:#d5dae0;border:2px solid #8a94a0;color:#4a525c','★','Uno su due'],
+  ['border:3px dashed var(--blue)','','Assenza giustificata'],
+  ['background:#c81f25','','Assenza non giustificata o non segnata'],
+  ['background:var(--mix)','','Palestra non giustificata, Muay Thai giustificata'],
+  ['background:var(--mixb)','','Muay Thai non giustificata, palestra giustificata'],
+  ['background:rgba(43,179,163,.22);border:2px solid #2bb3a3','','Ferie o stop']].map(([st,ic,t])=>`<tr><td><span class="sw" style="${st}" aria-hidden="true">${ic}</span></td><td>${t}</td></tr>`).join("")}</table>`:""}<div class="muted">Tocca un giorno per segnare o cambiare la presenza.</div>${dayPanel()}</div>`;
+}
+function phraseBox(){
+  const text=S.cheer||"If I can breathe, I can think. If I can think, I can win.";
+  return`<div class="card m-phrase" role="status"><div class="cue">${esc(text)}</div></div>`;
+}
+function vOggi(){
+  const nx=nextDay(),nd=iso(addDays(nx.i)),r=routineOn(nx.k,nd),t=today(),mt=S.workouts[t+"_MT"];
+  const mon=iso(addDays(-(new Date().getDay()+6)%7)),wk=list("workouts").filter(w=>w.done&&w.date>=mon);
+  const ate=eatenToday();
+  const gT=Object.keys(routines()).filter(k=>!onVac(dayFor(k,t))).length,mT=MTDOW.filter(d=>!onVac(weekDate(t,d))&&!homeOn(weekDate(t,d))).length;
+  return`<div class="row m-lang" style="justify-content:flex-end" role="group" aria-label="Lingua / Language">${[["it","Italiano"],["en","English"]].map(([v,n])=>`<button class="sm ${en()===(v==="en")?"on":""}" data-a="lang" data-v="${v}" ${canWrite("config")?"":"disabled"}>${n}</button>`).join("")}</div><h1 class="m-h1">${esc(new Date().toLocaleDateString(en()?"en-GB":"it-IT",{weekday:"long",day:"numeric",month:"long"}))}</h1>
+  ${autoCard()}<div class="card m-week"><h2>Questa settimana</h2><div class="tiles week"><div class="tile"><b>${wk.filter(w=>w.day!=="MT").length}/${gT}</b>palestra</div><div class="tile"><b>${wk.filter(w=>w.day==="MT").length}/${mT}</b>Muay Thai</div><div class="tile"><b>${ate.k}</b>kcal mangiate</div><div class="tile"><b>${ate.p} g</b>proteine mangiate</div></div></div>
+  <div class="cols"><div class="col"><div class="card m-work"><span class="muted">${nx.i===0?"Oggi":nx.i===1?"Domani":DOW[nx.dow]} ${nx.why==="Recupero"||homeOn(nd)?"":" · 7:30-8:45"}${nx.why?" · "+nx.why:""}</span><h2>${esc(r.name)}</h2><div class="muted">${r.ex.map(e=>esc(exInfo(e[0]).n)).join(" · ")}</div>
+  <button class="pri" data-a="start" data-v="${esc(nx.k)}">Apri allenamento</button>
+  <span class="muted">${S.calError?esc(S.calError):S.calSeen?"Turni letti da Google Calendar alle "+S.calSeen:S.config.calendar?"Turni salvati il "+dmy(S.config.calendar.updated)+" (non riletti)":"Turni non ancora letti dal calendario"}</span></div>
+  <div class="o3" style="display:grid">${calendar()}</div></div>
+  <div class="col"><div class="o2" style="display:grid">${attendance()}</div><div class="o4" style="display:grid">${muscleChart()}</div></div></div>${phraseBox()}`;
+}
+const openId=()=>S.open===null?dayEx(S.day,(S.date||today())+"_"+S.day)[0]?.[0]:S.open;
+const setsOf=e=>(e?.sets||[]).filter(s=>s?.done);
+function recap(w){
+  if(!w)return"";
+  const ids=Object.keys(w.entries||{}).filter(id=>setsOf(w.entries[id]).length);
+  if(!ids.length)return"";
+  let n=0,vol=0;const top=a=>Math.max(...a.map(e1rm));
+  const rows=ids.map(id=>{const now=setsOf(w.entries[id]),old=history(id,w.id).filter(h=>h.date<w.date).pop();n+=now.length;for(const x of now)vol+=(x.kg||0)*(x.reps||0);
+    const d=old?top(now)-top(old.sets):null,mark=d==null?"":d>.5?'<span class="good">▲</span>':d<-.5?'<span class="warn">▼</span>':"=";
+    return`<li>${esc(exInfo(id).n)}: ${now.map(x=>fmt(x.kg||0)+"×"+esc(x.reps||0)).join(", ")} ${mark}</li>`}).join("");
+  const plan=dayEx(w.day,w.id).filter(it=>!(routines()[w.day].extra||[]).includes(it[5]||it[0])).reduce((a,it)=>a+(deloadOn(w.date)?Math.ceil(it[1]/2):it[1]),0);
+  return`<div class="card"><h2>Resoconto</h2><div class="tiles three"><div class="tile"><b>${n}/${plan}</b>serie fatte</div><div class="tile"><b>${ids.length}</b>esercizi</div><div class="tile"><b>${Math.round(vol)}</b>kg sollevati</div></div><ul class="muted">${rows}</ul>${w.report?`<div class="cue">${esc(w.report)}</div>`:""}${sample?`<button class="sm" data-a="report" ${S.repBusy?"disabled":""}>${S.repBusy?"Ci penso…":"Chiedi un commento a Claude"}</button>`:""}<div class="muted" role="status">${esc(S.repMsg)}</div></div>`;
+}
+async function askReport(){
+  const w=current();S.repBusy=true;S.repMsg="";render();
+  try{
+    const lines=Object.entries(w.entries).map(([id,e])=>{const h=history(id,w.id).filter(x=>x.date<w.date).pop(),f=a=>a.map(x=>(x.kg||0)+"x"+(x.reps||0)).join(", ");return exInfo(id).n+": "+f(setsOf(e))+(e.feel?" ("+e.feel+")":"")+(h?"; volta precedente: "+f(h.sets):"")}).join("\n");
+    const r=await sample.json(`Sei il coach di un atleta di 22 anni (forza ed estetica, Muay Thai 3 volte a settimana, crociato destro operato, a volte male ai polsi). Seduta "${w.title}" del ${w.date}:\n${lines}\nCommento dell'atleta: ${w.comment||"nessuno"}\nDolori o problemi: ${w.pain||"nessuno"}\nScrivi in ${en()?"inglese":"italiano"}, massimo 80 parole: come è andata e cosa fare la prossima volta. Se segnala dolore, consiglia prudenza e il fisio se persiste. Rispondi solo JSON: {"r":"testo"}`,{cache:false});
+    if(!r?.r)throw new Error("vuoto");
+    const cur=current();cur.report=String(r.r).slice(0,900);save("workouts",cur.id,cur);
+  }catch(e){S.repMsg="Commento non riuscito. Riprova tra poco."}
+  S.repBusy=false;render();
+}
+function vAllena(){
+  const R=routines();if(!S.day)S.day=nextDay().k;
+  const date=S.date||today(),r=routineOn(S.day,date),home=planOf(S.day,date)==="home",wid=date+"_"+S.day,w=S.workouts[wid],low=S.day==="B"||S.day==="D"?"low":"up",ok=canWrite("workouts");
+  const warm=(t,a)=>`<div class="card"><h3>${t}</h3><ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+  const sp=sessionPlan(S.day,wid),items=sp.items,used=[...items.map(x=>x[0]),...sp.skipped];
+  const ext=r.extra||[],isExt=it=>ext.includes(it[5]||it[0]),first=items.findIndex(isExt);
+  const cards=items.map((it,i)=>{
+    const [id,n0,lo,hi,rest,orig]=it,alts=variants(orig||id).filter(x=>(!home||EX[x].home)&&x!==id&&!used.includes(x)),same=Object.keys(EX).filter(x=>(!home||EX[x].home)&&muscleOf(x)===muscleOf(orig||id)&&!used.includes(x)&&!alts.includes(x)&&x!==(orig||id)),moved=(w?.later||[]).includes(orig||id),n=deloadOn(date)?Math.ceil(n0/2):n0,x=exInfo(id),sg=suggest(it,wid),e=w?.entries?.[id]||{},done=(e.sets||[]).filter(s=>s?.done).length,open=openId()===id,eid=esc(id);
+    let rows="";
+    const ls=(history(id,wid).pop()||{}).sets||[],es=e.sets||[];
+    for(let j=0;j<Math.max(n,es.length);j++){const s=es[j]||{};
+      const pk=s.kg!=null?s.kg:(j>0&&es[j-1]?.kg!=null?es[j-1].kg:sg.kg),pr=s.reps!=null?s.reps:(ls[j]?.reps??ls[ls.length-1]?.reps??lo);
+      rows+=`<div class="set"><span class="muted">${j+1}</span><input id="k-${eid}-${j}" class="${s.kg!=null?"":"pre"}" inputmode="decimal" aria-label="Chili serie ${j+1}" placeholder="${x.bw?"+kg":"kg"}" value="${pk!=null?fmt(pk):""}" data-set="${eid}" data-j="${j}" data-f="kg" ${ok?"":"disabled"}><input id="r-${eid}-${j}" class="${s.reps!=null?"":"pre"}" inputmode="numeric" aria-label="Ripetizioni serie ${j+1}" placeholder="${lo}-${hi}" value="${esc(pr)}" data-set="${eid}" data-j="${j}" data-f="reps" ${ok?"":"disabled"}><button class="${s.done?"on":""}" aria-label="Serie ${j+1} fatta" aria-pressed="${!!s.done}" data-a="done" data-v="${eid}" data-j="${j}" ${ok?"":"disabled"}>✓</button></div>`}
+    return`${i===first?"<h2>Extra, se hai tempo</h2>":""}<div class="card"><button class="head" data-a="open" data-v="${eid}" aria-expanded="${open}"><div class="row between"><h3>${esc(x.n)}</h3><span class="${done>=n?"good":"muted"}">${done}/${n}</span></div><div class="muted">${n} serie × ${lo}-${hi} · recupero ${Math.floor(rest/60)}:${String(rest%60).padStart(2,"0")}</div></button>
+    ${open?`<div class="row between"><div><div class="muted">Peso consigliato${x.db?" (per manubrio)":""}</div><div class="target">${sg.kg!=null?fmt(sg.kg)+" kg":x.bw?"corpo libero":"da trovare"} <span class="${sg.dir==="su"?"good":"warn"}">${sg.dir==="su"?"▲":sg.dir==="giù"?"▼":""}</span></div></div><button data-a="rest" data-v="${rest}">Avvia timer</button></div><div class="muted">${esc(sg.why)}</div>${plates(x,sg.kg)}
+    
+    ${x.note?`<div class="muted warn">${esc(x.note)}</div>`:""}${orig?`<div class="muted">Solo per oggi, al posto di: ${esc(exInfo(orig).n)}</div>`:""}
+    <button class="sm" data-a="busy" data-v="${eid}" aria-expanded="${S.busy===id}" ${ok?"":"disabled"}>Cambia esercizio</button>${S.busy===id?`<div class="card"><div class="row">${moved?`<button class="sm" data-a="later" data-v="${esc(orig||id)}">Rimetti al suo posto</button>`:`<button class="sm" data-a="later" data-v="${esc(orig||id)}">Fallo più tardi</button>`}<button class="sm" data-a="skipex" data-v="${esc(orig||id)}">Salta oggi</button>${orig?`<button class="sm" data-a="swapex" data-v="${esc(orig)}" data-to="">Torna a ${esc(exInfo(orig).n)}</button>`:""}</div>${[["Alternative",alts.filter(x=>x!==orig)],["Stesso muscolo",same]].filter(g=>g[1].length).map(([t,l])=>`<span class="muted">${t}</span><div class="row">${l.map(x=>`<button class="sm" data-a="swapex" data-v="${esc(orig||id)}" data-to="${x}">${esc(exInfo(x).n)}</button>`).join("")}</div>`).join("")}<div class="muted">Vale solo per oggi. Il resto dell'allenamento si adatta da solo.</div></div>`:""}
+    ${x.knee?'<div class="muted warn">Ginocchio destro: fermati se senti dolore, instabilità o gonfiore.</div>':""}
+    ${x.step?`<div class="row"><span class="muted">Carico per tutte le serie</span><button class="sm" data-a="lstep" data-v="${eid}" data-d="-1" ${ok?"":"disabled"}>−${fmt(x.step)}</button><button class="sm" data-a="lstep" data-v="${eid}" data-d="1" ${ok?"":"disabled"}>+${fmt(x.step)}</button></div>`:""}
+    ${rows}<div class="row"><span class="muted">Com'era?</span>${["facile","giusto","duro","dolore"].map(f=>`<button class="sm ${e.feel===f?"on":""}" data-a="feel" data-v="${eid}" data-f="${f}" ${ok?"":"disabled"}>${f}</button>`).join("")}</div>
+    <button class="sm" data-a="tech" data-v="${eid}" aria-expanded="${!!S.tech[id]}">Tecnica</button>${S.tech[id]?`${ExerciseGuideCard(id)}${orig||home?"":variantSelect(id,i,S.day,canWrite("config"))}${x.c?`<div class="cue">${esc(x.c)}</div>`:""}${editor(id)}`:""}`:""}</div>`}).join("");
+  return`${autoCard()}<div class="tabs">${Object.keys(R).map(k=>`<button class="${k===S.day?"on":""}" data-a="day" data-v="${esc(k)}">${DOW[new Date(dayFor(k,S.date||today())+"T12:00:00").getDay()]} · ${esc(routineOn(k,S.date||today()).name)}</button>`).join("")}</div>
+  <div class="row" role="group" aria-label="Scheda">${[["gym","Scheda normale"],["home","A corpo libero"]].map(([k,n])=>`<button class="sm ${home===(k==="home")?"on":""}" aria-pressed="${home===(k==="home")}" data-a="plan" data-v="${k}">${n}</button>`).join("")}</div>
+  ${S.date&&S.date!==today()?`<div class="card warn" role="status"><span>Stai registrando il ${dmy(S.date)}.</span><button class="sm" data-a="gotoday">Torna a oggi</button></div>`:""}<div class="row between"><h1>${esc(r.name)}</h1><label>Data<input type="date" id="wdate" value="${esc(date)}"></label></div>${r.note?`<div class="warn">${esc(r.note)}</div>`:""}${deloadOn(date)?'<div class="warn">Settimana di scarico: metà serie, carichi più leggeri.</div>':""}
+  ${warm("Riscaldamento, 10 min",home?["5 min di corda o skip sul posto",...WARM[low].slice(1).map(x=>x.replace("Elastico: aperture e rotazioni esterne 2×15","Circonduzioni di braccia e polsi 2×15"))]:WARM[low])}${sp.notes.length||sp.skipped.length?`<div class="card" role="status"><b>Allenamento adattato</b>${sp.notes.map(n=>`<div class="muted">${n.d>0?"+1":"−1"} serie: ${esc(exInfo(n.id).n)}</div>`).join("")}${sp.skipped.map(id=>`<div class="row between"><span class="muted">Saltato: ${esc(exInfo(id).n)}</span><button class="sm" data-a="skipex" data-v="${esc(id)}" ${ok?"":"disabled"}>Rimetti</button></div>`).join("")}</div>`:""}${cards}${warm("Stretching facoltativo, 4 min",STRETCH[low])}
+  <div class="card"><label>Dolori e problemi<textarea id="w-pain" rows="2" maxlength="500" data-wk="pain" placeholder="Es. polso sinistro durante le spinte" ${ok?"":"disabled"}>${esc(w?.pain||"")}</textarea></label><label>Commento sull'allenamento, per Claude<textarea id="w-comment" rows="3" maxlength="800" data-wk="comment" ${ok?"":"disabled"}>${esc(w?.comment||"")}</textarea></label></div>
+  ${recap(w)}
+  <div class="bad" role="alert">${esc(S.finMsg)}</div><button class="pri" data-a="finish" ${ok?"":"disabled"}>${w?.done?"Allenamento salvato ✓":"Termina allenamento"}</button>${w?.done?"":`<button class="sm" data-a="finishblank" ${ok?"":"disabled"}>Segna presente senza serie</button>`}`;
+}
+function chart(pts,unit){
+  if(!pts.length)return'<div class="muted">Ancora nessun dato.</div>';
+  if(pts.length===1)return`<div class="single"><b>${fmt(pts[0].v)} ${unit}</b><span class="muted">${dmy(pts[0].d)} · la linea compare dal secondo dato</span></div>`;
+  return`<div class="chart" data-unit="${esc(unit)}" data-pts="${esc(JSON.stringify(pts))}"></div>`;
+}
+function drawCharts(){
+  for(const el of document.querySelectorAll?.(".chart")||[]){
+    const pts=JSON.parse(el.dataset.pts),unit=esc(el.dataset.unit),W=Math.max(240,el.clientWidth),v=pts.map(p=>p.v),L=pts.length-1;
+    let a=Math.min(...v),b=Math.max(...v);if(a===b){a-=1;b+=1}
+    const X=i=>46+i*(W-54)/L,Y=n=>135-(n-a)/(b-a)*122;
+    el.innerHTML=`<svg width="${W}" height="165" viewBox="0 0 ${W} 165" role="img" aria-label="Andamento, ultimo valore ${fmt(v[L])} ${unit}">${[a,(a+b)/2,b].map(n=>`<line x1="46" x2="${W-8}" y1="${Y(n)}" y2="${Y(n)}" stroke="var(--line)"/><text x="0" y="${Y(n)+4}">${fmt(Math.round(n*10)/10)}</text>`).join("")}<polyline points="${pts.map((p,i)=>X(i)+","+Y(p.v)).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="${i===L?5:3}" fill="var(--acc)"/>`).join("")}<text x="46" y="160">${dmy(pts[0].d)}</text><text x="${W-8}" y="160" text-anchor="end">${dmy(pts[L].d)} · ${fmt(v[L])} ${unit}</text></svg>`;
+  }
+}
+const e1rm=s=>s.reps&&s.reps<=12?(s.kg||0)*(1+s.reps/30):s.kg||0;
+function vProgressi(){
+  const ids=[...Object.keys(EX),...Object.keys(customEx())].filter(id=>history(id).length);
+  if(ids.length&&!ids.includes(S.ex))S.ex=ids[0];
+  const bw=exInfo(S.ex).bw,pts=ids.length?history(S.ex).map(s=>({d:s.date,v:Math.round(Math.max(...s.sets.map(bw?x=>x.reps||0:e1rm))*10)/10})):[];
+  const prs=ids.map(id=>{const all=history(id).flatMap(s=>s.sets.map(x=>({...x,date:s.date})));
+    const top=all.reduce((a,b)=>(b.kg||0)>(a.kg||0)||(b.kg||0)===(a.kg||0)&&(b.reps||0)>(a.reps||0)?b:a);
+    return`<tr><td>${esc(exInfo(id).n)}</td><td><b>${fmt(top.kg||0)} kg × ${esc(top.reps||0)}</b></td><td>${exInfo(id).bw?"–":fmt(Math.round(Math.max(...all.map(e1rm))))+" kg"}</td><td>${dmy(top.date)}</td></tr>`}).join("");
+  const hist=list("workouts").reverse().map(w=>{
+    const lines=Object.entries(w.entries||{}).map(([id,e])=>{const s=(e.sets||[]).filter(s=>s?.done);return s.length?`<li>${esc(exInfo(id).n)}: ${s.map(s=>fmt(s.kg||0)+"×"+esc(s.reps||0)).join(", ")}</li>`:""}).join("");
+    return`<div style="border-bottom:1px solid var(--line);padding-bottom:8px"><div class="row between"><b>${dmy(w.date)} · ${esc(w.title)}</b>${S.confirm===w.id?`<button class="sm pri" data-a="delw" data-v="${esc(w.id)}">Conferma elimina</button>`:`<button class="sm" data-a="ask" data-v="${esc(w.id)}">Elimina</button>`}</div>${w.skipped?(unjust(w)?'<div class="bad">Assenza non giustificata</div>':'<div class="warn">Assenza giustificata</div>'):""}${w.note?`<div class="muted">${esc(w.note)}</div>`:""}${w.reply?`<div class="cue">${esc(w.reply)}</div>`:""}${w.pain?`<div class="warn">Dolori: ${esc(w.pain)}</div>`:""}${w.comment?`<div class="muted">Commento: ${esc(w.comment)}</div>`:""}${lines?`<ul class="muted">${lines}</ul>`:""}</div>`}).join("");
+  return`<h1>Progressi</h1>${overview()}<div class="card"><h2>${bw?"Ripetizioni migliori":"Massimale stimato"}</h2>${ids.length?`<select id="exsel" aria-label="Esercizio">${ids.map(i=>`<option value="${esc(i)}" ${i===S.ex?"selected":""}>${esc(exInfo(i).n)}</option>`).join("")}</select>`:""}${chart(pts,bw?"rip":"kg")}</div>
+  <div class="card"><h2>Record personali</h2>${prs?`<div class="scroll"><table><tr><th>Esercizio</th><th>Record</th><th>1RM stim.</th><th>Data</th></tr>${prs}</table></div>`:'<div class="muted">I record compaiono dopo la prima serie segnata.</div>'}</div>
+  <div class="two"><div class="card"><h2>Cronologia</h2><div class="log">${hist||'<div class="muted">Nessun allenamento ancora.</div>'}</div></div></div>`;
+}
+function vCorpo(){
+  const b=list("body"),last=b[b.length-1],d=S.draftBody||{date:today()},lat=k=>b.filter(x=>x[k]!=null);
+  const legDiff=(()=>{const r=lat("thighR").pop(),l=lat("thighL").pop();if(!r||!l)return"";const df=Math.round((r.thighR-l.thighL)*10)/10;return`<div class="tile"><b>${df>0?"+":""}${fmt(df)} <small>cm</small></b>Coscia dx − sx</div>`})();
+  const tiles=last?BODYF.filter(([k])=>lat(k).length).map(([k,n,u])=>{const a=lat(k),cur=a[a.length-1][k],pv=a.length>1?a[a.length-2][k]:null,diff=pv!=null?Math.round((cur-pv)*10)/10:null;return`<div class="tile"><b>${fmt(cur)} <small>${u}</small></b>${n}${diff?`<div class="muted">${diff>0?"+":""}${fmt(diff)}</div>`:""}</div>`}).join("")+legDiff:"";
+  return`<h1>Il mio corpo</h1><div class="card"><h2>${last?"Misura del "+dmy(last.date):"Nessuna misura"}</h2><div class="tiles">${tiles}</div></div>
+  <div class="card"><h2>Andamento</h2><select id="chartsel" aria-label="Valore">${BODYF.map(([k,n])=>`<option value="${k}" ${k===S.chart?"selected":""}>${n}</option>`).join("")}</select>${chart(b.filter(x=>x[S.chart]!=null).map(x=>({d:x.date,v:+x[S.chart]})),BODYF.find(f=>f[0]===S.chart)[2])}</div>
+  <div class="card"><h2>Nuova pesata</h2>${sample?`<label>Screenshot di smartfit: i valori vengono letti da Claude<input type="file" id="scalefile" accept="image/*"></label>`:""}<div class="muted" role="status">${esc(S.msg)}</div>
+  <div class="tiles form"><label>Data<input type="date" id="b-date" value="${esc(d.date)}" data-body="date"></label>${BODYF.map(([k,n,u])=>`<label>${n} ${u}<input id="b-${k}" inputmode="decimal" data-body="${k}" value="${d[k]!=null?esc(d[k]):""}"></label>`).join("")}</div><button class="pri" data-a="savebody" ${canWrite("body")?"":"disabled"}>Salva pesata</button></div>
+  <div class="two fill"><div class="card"><h2>Foto progressi</h2>${assets?`<div class="row"><select id="pose" aria-label="Posa" style="width:auto">${["Fronte","Lato","Schiena"].map(p=>`<option value="${p}" ${p===S.pose?"selected":""}>${p}</option>`).join("")}</select><input type="file" id="photofile" accept="image/*" aria-label="Carica foto" style="flex:1"></div><div class="muted">Stessa luce, stessa ora e stessa posa, ogni 2-4 settimane.</div>`:'<div class="muted">Il caricamento foto non è disponibile in questa vista.</div>'}
+  <div class="photos">${list("photos").reverse().map(p=>`<figure style="margin:0"><img src="/_blob/${esc(encodeURIComponent(p.assetId))}" alt="${esc(p.pose)} ${dmy(p.date)}"><figcaption class="row between"><span class="muted">${dmy(p.date)} · ${esc(p.pose)}</span>${S.confirm===p.id?`<button class="sm pri" data-a="delp" data-v="${esc(p.id)}">Conferma</button>`:`<button class="sm" data-a="ask" data-v="${esc(p.id)}" aria-label="Elimina foto">✕</button>`}</figcaption></figure>`).join("")}</div></div>
+  </div>`;
+}
+const mealCfg=()=>({dislike:[],pick:{},custom:{},...(S.config.meals||{})});
+const options=s=>[...SLOTS.find(x=>x[0]===s)[2],...(mealCfg().custom[s]||[])];
+const findMeal=id=>SLOTS.flatMap(([s])=>options(s)).find(m=>m.id===id);
+function mealFor(s,date){
+  const c=mealCfg(),ok=options(s).filter(m=>!c.dislike.includes(m.id)),p=c.pick[date+"_"+s];
+  return ok.find(m=>m.id===p)||ok[Math.floor(Date.parse(date+"T12:00:00Z")/864e5)%ok.length];
+}
+function saveMeals(fn){const c=clone(mealCfg());fn(c);const cut=iso(addDays(-14));for(const k in c.pick)if(k<cut)delete c.pick[k];save("config","meals",c)}
+/* pasto diverso da quello proposto: foto e/o testo, stima di kcal e proteine da Claude, valori modificabili */
+const altImg=id=>`<img src="/_blob/${esc(encodeURIComponent(id))}" alt="" style="width:100%;max-width:160px;aspect-ratio:3/4;object-fit:cover;border-radius:12px">`;
+function altBlock(s){
+  const ok=canWrite("config"),a=(eatCfg().alt[today()]||{})[s],d=S.altDraft;
+  if(S.editing==="alt:"+s&&d&&d.slot===s)return`<div class="card">${assets?`<label>Foto di quello che hai mangiato<input type="file" id="altfile" accept="image/*"></label>`:""}${d.assetId?altImg(d.assetId):""}<label>Cosa hai mangiato<input id="alt-n" value="${esc(d.n)}" maxlength="120" data-alt="n"></label>${sample?`<button class="sm" data-a="altest" ${S.altBusy?"disabled":""}>${S.altBusy?"Stimo…":"Stima con Claude"}</button>`:""}<div class="tiles form"><label>Kcal<input id="alt-k" inputmode="numeric" value="${esc(d.k)}" data-alt="k"></label><label>Proteine (g)<input id="alt-p" inputmode="numeric" value="${esc(d.p)}" data-alt="p"></label></div><div class="muted" role="status">${esc(S.altMsg)}</div><div class="row"><button class="pri sm" data-a="altsave" data-v="${s}">Salva</button><button class="sm" data-a="edit" data-v="">Annulla</button></div></div>`;
+  if(a)return`<div class="card"><div><b>Mangiato invece:</b> ${esc(a.n)}</div><div class="muted">${esc(a.k)} kcal · ${esc(a.p)} g proteine</div>${a.assetId?altImg(a.assetId):""}<div class="row"><button class="sm" data-a="altopen" data-v="${s}" ${ok?"":"disabled"}>Modifica</button><button class="sm" data-a="altdel" data-v="${s}" ${ok?"":"disabled"}>Rimuovi</button></div></div>`;
+  return`<button class="sm" data-a="altopen" data-v="${s}" ${ok?"":"disabled"}>Ho mangiato altro</button>`;
+}
+async function altPhoto(file){
+  const d=S.altDraft;if(!d)return;
+  S.altMsg="Carico la foto…";render();
+  try{const blob=await shrink(file,1400),up=await assets.upload(blob);if(d.assetId&&d.assetId!==up.id)assets.delete(d.assetId).catch(()=>{});d.assetId=up.id;S.altBlob=blob;S.altMsg=sample?"Foto caricata: premi «Stima con Claude».":"Foto caricata."}
+  catch(e){S.altMsg="Foto non caricata. Riprova con un JPG o PNG."}
+  render();
+}
+async function estimateAlt(){
+  const d=S.altDraft;if(!d||!sample)return;
+  if(!(d.n||"").trim()&&!d.assetId){S.altMsg="Scrivi cosa hai mangiato o aggiungi una foto.";return render()}
+  S.altBusy=true;S.altMsg="";render();
+  try{
+    const opts={cache:false};if(S.altBlob&&d.assetId)opts.images=[S.altBlob];
+    const r=await sample.json(`Stima le kcal e i grammi di proteine totali di questo pasto${opts.images?" (vedi foto)":""}. Descrizione dell'utente: ${(d.n||"").trim()||"nessuna"}. Porzioni normali per uno studente che si allena molto. Scrivi il nome in ${en()?"inglese":"italiano"}. Rispondi solo JSON: {"n":"nome breve del pasto","k":kcal,"p":grammi di proteine}`,opts);
+    const k=Math.round(+r.k);if(!k)throw new Error("risposta incompleta");
+    if(!(d.n||"").trim())d.n=String(r.n||"").slice(0,120);
+    d.k=k;d.p=Math.round(+r.p)||0;S.altMsg="Stima di Claude: controlla i valori e premi Salva.";
+  }catch(e){S.altMsg="Stima non riuscita. Inserisci kcal e proteine a mano."}
+  S.altBusy=false;render();
+}
+const SWAPS={"pane integrale":["pane bianco","wrap","cracker"],"mezzo pane":["wrap","cracker"],"bagel":["panini","wrap"],"fette biscottate":["cracker","pane tostato"],"penne integrali":["pasta normale","couscous"],"gnocchi":["pasta","patate","riso"],"muesli":["avena","cereali"],"riso":["pasta","couscous","patate"],"kwark":["skyr","yogurt greco","cottage cheese"],"magere kwark":["skyr","yogurt greco","cottage cheese"],"formaggio a fette":["mozzarella","hummus"],"uova":["tofu","kwark"],"latte":["bevanda di soia","kefir"],"prosciutto cotto":["tacchino a fette","affettato di pollo"],"tonno":["sgombro in scatola","salmone in scatola"],"tonno in scatola":["sgombro in scatola","salmone in scatola"],"petto di pollo":["cosce di pollo","tacchino","tofu"],"petto di pollo crudo":["cosce di pollo","tacchino","tofu"],"macinato misto":["macinato di tacchino","lenticchie"],"banane":["mele","pere"],"mele":["pere","arance","banane"],"frutta di stagione":["banane","mele","arance"],"insalata":["spinaci","pomodori"],"insalata in busta":["spinaci","pomodori"],"verdure da saltare":["broccoli surgelati","fagiolini surgelati"],"verdure surgelate":["broccoli surgelati","fagiolini surgelati"],"frutta mista":["frutti di bosco surgelati","mango surgelato"],"frutta surgelata":["frutti di bosco surgelati","mango surgelato"],"spinaci":["broccoli","fagiolini"],"spinaci surgelati":["broccoli","fagiolini"],"marmellata":["miele","burro di arachidi"],"passata di pomodoro":["pomodori pelati","pesto"]};
+const shopCfg=()=>({got:[],sub:{},extra:[],...(S.config.picnic||{})});
+function saveShop(fn){const c=clone(shopCfg());fn(c);save("config","picnic",c)}
+/* riga della spesa: spunta, cambio con un'alternativa, per le aggiunte anche elimina */
+function shopRow(key,tick,title,sub,qty,swapKey,extra){
+  const ok=canWrite("config"),c=shopCfg(),on=c.got.includes(tick),alt=c.sub[key],k=esc(key),open=S.editing==="sh:"+key,opts=SWAPS[swapKey]||[];
+  return`<div class="item"><div class="supp"><button class="chk ${on?"on":""}" aria-pressed="${on}" aria-label="${esc(alt||title)}" data-a="pic" data-v="${esc(tick)}" ${ok?"":"disabled"}>${on?"✓":""}</button><div><b>${esc(alt||title)}</b><div class="muted">${alt?"Al posto di "+esc(title):esc(sub)}</div></div><span class="muted">${esc(qty)}</span></div><div class="row">${extra?`<button class="sm" data-a="shdel" data-v="${k}" ${ok?"":"disabled"}>Rimuovi</button>`:`<button class="sm" data-a="shopen" data-v="${k}" ${ok?"":"disabled"}>Cambia</button>`}</div>${open?`<div class="card"><div class="row">${opts.map(o=>`<button class="sm ${alt===o?"on":""}" data-a="shsub" data-v="${k}" data-to="${esc(o)}">${esc(o)}</button>`).join("")}<button class="sm" data-a="shsub" data-v="${k}" data-to="">Originale</button></div><div class="row"><input id="sh-own" aria-label="Altra scelta" placeholder="Altra scelta" maxlength="60" style="flex:1"><button class="sm" data-a="shown" data-v="${k}">Salva</button></div></div>`:""}</div>`;
+}
+/* ingredienti del menu da lunedì a domenica; S.shopWeek 0 = questa settimana, 1 = la prossima */
+function weekItems(mon){
+  const sum={};
+  for(let i=0;i<7;i++){const d=new Date(mon+"T12:00:00");d.setDate(d.getDate()+i);for(const [s] of SLOTS)for(const [n,q,u] of mealFor(s,iso(d))?.i||[]){const k=n+"|"+u;sum[k]=(sum[k]||0)+q}}
+  return Object.entries(sum).sort().map(([k,q])=>{const [n,u]=k.split("|");return{key:k,n,u,q:Math.round(q)}});
+}
+function picnicCard(){
+  const ok=canWrite("config"),c=shopCfg(),d=new Date(weekDate(today(),1)+"T12:00:00");d.setDate(d.getDate()+7*S.shopWeek);
+  const mon=iso(d),items=weekItems(mon),got=k=>mon+"|"+k,n=items.filter(x=>c.got.includes(got(x.key))).length+c.extra.filter(x=>c.got.includes(x.id)).length;
+  return`<div class="card"><div class="row between"><h2>Lista spesa</h2><b class="muted">${n}/${items.length+c.extra.length}</b></div><div class="row">${["Questa settimana","Settimana prossima"].map((t,i)=>`<button class="sm ${S.shopWeek===i?"on":""}" aria-pressed="${S.shopWeek===i}" data-a="shweek" data-v="${i}">${t}</button>`).join("")}</div><div class="muted">Dal menu della settimana del ${dmy(mon)}. Spunta quello che hai preso, oppure cambialo.</div><div class="row"><input id="sh-new" aria-label="Aggiungi alla spesa" placeholder="Aggiungi alla spesa" maxlength="60" style="flex:1"><button class="sm" data-a="shadd" ${ok?"":"disabled"}>Aggiungi</button></div>${c.extra.length?`<h3>Aggiunti da te</h3>${c.extra.map(x=>shopRow(x.id,x.id,x.n,"","",null,true)).join("")}`:""}${items.map(x=>shopRow(x.key,got(x.key),x.n,"",fmt(x.q)+" "+x.u,x.n)).join("")}<button class="sm" data-a="picreset" ${ok?"":"disabled"}>Azzera spunte</button></div>`;
+}
+/* scontrini: foto e totale della spesa */
+const receipts=()=>S.config.receipts?.items||[];
+function receiptCard(){
+  const ok=canWrite("config"),d=S.rcDraft||{date:today(),total:"",note:"",assetId:""},items=[...receipts()].sort((a,b)=>a.date<b.date?1:-1);
+  const month=items.filter(x=>x.date.slice(0,7)===today().slice(0,7)).reduce((n,x)=>n+x.total,0);
+  return`<div class="card"><div class="row between"><h2>Scontrino</h2><b class="muted">${fmt(month)} € questo mese</b></div>${assets?`<label>Foto dello scontrino<input type="file" id="rcfile" accept="image/*"></label>`:""}${d.assetId?altImg(d.assetId):""}<div class="tiles form"><label>Data<input type="date" id="rc-date" value="${esc(d.date)}" data-rc="date"></label><label>Totale €<input id="rc-total" inputmode="decimal" value="${esc(d.total)}" data-rc="total"></label><label>Nota (facoltativa)<input id="rc-note" value="${esc(d.note)}" maxlength="200" data-rc="note"></label></div><div class="muted" role="status">${esc(S.rcMsg)}</div><button class="sm" data-a="rcsave" ${ok?"":"disabled"}>Salva scontrino</button>
+  ${items.map(x=>`<div class="item"><div class="row between"><span><b>${dmy(x.date)}</b> · ${fmt(x.total)} €${x.note?" · "+esc(x.note):""}</span><span class="row">${x.assetId?`<a href="/_blob/${esc(encodeURIComponent(x.assetId))}" target="_blank" rel="noopener">Foto</a>`:""}<button class="sm ${S.confirm===x.id?"pri":""}" data-a="${S.confirm===x.id?"rcdel":"ask"}" data-v="${esc(x.id)}" ${ok?"":"disabled"}>${S.confirm===x.id?"Conferma":"Elimina"}</button></span></div></div>`).join("")}</div>`;
+}
+async function receiptPhoto(file){
+  const d=S.rcDraft=S.rcDraft||{date:today(),total:"",note:"",assetId:""};
+  S.rcMsg="Carico la foto…";render();
+  try{
+    const blob=await shrink(file,2000),up=await assets.upload(blob);d.assetId=up.id;S.rcMsg="Foto caricata.";
+    if(sample){S.rcMsg="Leggo lo scontrino…";render();
+      try{const r=await sample.json("Questo è uno scontrino di un supermercato olandese. Rispondi solo JSON: {\"date\":\"YYYY-MM-DD\",\"total\":numero in euro,\"note\":\"negozio e principali prodotti, massimo 150 caratteri, in italiano\"}. Usa null se non si legge.",{images:[blob]});
+        if(/^\d{4}-\d\d-\d\d$/.test(r?.date))d.date=r.date;if(num(r?.total??"")!=null)d.total=num(r.total);if(r?.note&&!d.note)d.note=String(r.note).slice(0,200);S.rcMsg="Controlla il totale e salva."}
+      catch(e){S.rcMsg="Lettura non riuscita: scrivi il totale a mano."}}
+  }catch(e){S.rcMsg="Foto non caricata. Riprova con un JPG o PNG."}
+  render();
+}
+function vCibo(){
+  const t=today(),c=mealCfg(),ok=canWrite("config"),TG=targets(),eat=eatCfg().log[t]||[],none=eatCfg().none[t]||[],ate=eatenToday();let tk=0,tp=0;
+  const cards=SLOTS.map(([s,label])=>{const m=mealFor(s,t);if(!m)return`<div class="card"><h3>${label}</h3><div class="muted">Hai escluso tutto: rimetti un piatto qui sotto.</div></div>`;tk+=m.k;tp+=m.p;
+    return`<div class="card"><span class="muted">${label} · ${esc(m.m)} min</span><h3>${esc(m.n)}</h3><div class="muted">${m.i.map(([n,q,u])=>fmt(q)+" "+esc(u)+" "+esc(n)).join(", ")}</div>${m.how?`<div class="muted">${esc(m.how)}</div>`:""}<div><b>${esc(m.k)} kcal</b> · ${esc(m.p)} g proteine</div>
+    <div class="row"><button class="sm ${eat.includes(s)?"on":""}" data-a="eat" data-v="${s}" aria-pressed="${eat.includes(s)}" ${ok?"":"disabled"}>Mangiato</button><button class="sm ${none.includes(s)?"on":""}" data-a="noeat" data-v="${s}" aria-pressed="${none.includes(s)}" ${ok?"":"disabled"}>Non ho mangiato nulla</button><button class="sm" data-a="swap" data-v="${s}" ${ok?"":"disabled"}>Cambia</button><button class="sm" data-a="dislike" data-v="${esc(m.id)}" ${ok?"":"disabled"}>Non mi piace</button>${sample?`<button class="sm" data-a="ai" data-v="${s}" ${ok&&S.ai[s]!=="…"?"":"disabled"}>${S.ai[s]==="…"?"Ci penso…":"Nuova idea da Claude"}</button>`:""}</div>${S.ai[s]&&S.ai[s]!=="…"?`<div class="bad">${esc(S.ai[s])}</div>`:""}${altBlock(s)}</div>`}).join("");
+  const out=c.dislike.map(id=>{const m=findMeal(id);return m?`<button class="sm" data-a="restore" data-v="${esc(id)}">Rimetti ${esc(m.n)}</button>`:""}).join("");
+  return`<h1>Menu di oggi</h1><div class="tiles"><div class="tile card"><b>${tk}</b>kcal, obiettivo ${TG.kcal.toLocaleString("it-IT")}</div><div class="tile card"><b>${tp} g</b>proteine, obiettivo ${TG.prot}</div></div>
+  <div class="muted">Mangiato oggi: ${ate.k} kcal · ${ate.p} g proteine</div>
+  <div class="muted">Valori stimati. Se in 3 settimane il peso scende, aggiungi un panino al giorno. Se sale più di 0,5 kg a settimana, riduci lo spuntino.</div>${suppCard(tp)}<div class="two fill">${cards}
+  <div class="card"><h2>Weekend: un'ora di cucina</h2><ul><li>Cuoci circa 900 g di pollo per panini e cene</li><li>Metà in frigo, metà in freezer</li><li>6 uova sode</li></ul></div></div>
+  ${picnicCard()}${receiptCard()}
+  ${bucketCard()}${targetCard()}
+  ${out?`<div class="card"><h2>Piatti esclusi</h2><div class="row">${out}</div></div>`:""}`;
+}
+function vSchede(){
+  const R=routines(),k=S.editDay,r=R[k],ok=canWrite("config");
+  return`<h1>Schede</h1><div class="tabs">${Object.keys(R).map(x=>`<button class="${x===k?"on":""}" data-a="eday" data-v="${esc(x)}">${esc(R[x].name)}</button>`).join("")}</div>
+  <div class="card"><label>Giorno<select id="dow" ${ok?"":"disabled"}>${DOW.map((d,i)=>`<option value="${i}" ${i===r.dow?"selected":""}>${d}</option>`).join("")}</select></label>
+  <div class="exlist">${r.ex.map((it,i)=>`<div style="border-top:1px solid var(--line);padding-top:8px;display:grid;gap:6px;align-content:start"><div class="row between"><b>${esc(exInfo(it[0]).n)}</b><span class="row"><button class="sm" data-a="up" data-v="${i}" aria-label="Sposta su" ${ok&&i?"":"disabled"}>↑</button><button class="sm" data-a="rm" data-v="${i}" ${ok&&r.ex.length>1?"":"disabled"}>Togli</button></span></div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${["Serie","Rip min","Rip max","Recupero s"].map((n,j)=>`<label>${n}<input id="e-${i}-${j}" inputmode="numeric" value="${esc(it[j+1])}" data-edit="${i}" data-j="${j+1}" ${ok?"":"disabled"}></label>`).join("")}</div>${variantSelect(it[0],i,k,ok)}<div style="display:grid;justify-items:start">${editor(it[0])}</div></div>`).join("")}</div>
+  <label>Aggiungi dalla libreria<select id="addex" ${ok?"":"disabled"}><option value="">Scegli…</option>${Object.entries(EX).filter(([id,x])=>!x.home&&!r.ex.some(e=>e[0]===id)).map(([id,x])=>`<option value="${id}">${x.n}</option>`).join("")}</select></label>
+  <div class="row"><input id="newex" aria-label="Nuovo esercizio" placeholder="Oppure scrivi un esercizio nuovo" style="flex:1"><button data-a="newex" ${ok?"":"disabled"}>Aggiungi</button></div></div>${vacCard()}${backupCard()}`;
+}
+function saveDay(fn,k=S.editDay){
+  const cfg=clone({days:{},custom:{},...(S.config.routines||{})});
+  cfg.days[k]=cfg.days[k]||clone(DEF[k]);fn(cfg.days[k],cfg.custom);
+  save("config","routines",cfg);render();
+}
+
+const VIEWS={oggi:["Oggi",vOggi],allena:["Allena",vAllena],cibo:["Cibo",vCibo],corpo:["Corpo",vCorpo],prog:["Progressi",vProgressi],schede:["Schede",vSchede]};
+let pending=false;
+function render(){
+  pending=false;
+  const a=document.activeElement?.id;
+  $("#app").innerHTML=VIEWS[S.tab][1]();
+  $("#nav").innerHTML=Object.entries(VIEWS).map(([k,[n]])=>`<button data-a="tab" data-v="${k}" ${k===S.tab?'aria-current="page"':""}>${n}</button>`).join("");
+  drawCharts();
+  document.documentElement&&(document.documentElement.lang=en()?"en":"it");
+  if(en()){translate($("#app"));translate($("#nav"))}
+  if(a)document.getElementById(a)?.focus({preventScroll:true});
+}
+function softRender(){const e=document.activeElement;if(e&&(e.tagName==="TEXTAREA"||e.tagName==="INPUT"&&e.type!=="file")||S.editing)pending=true;else render()}
+document.addEventListener("focusout",()=>setTimeout(()=>{if(pending)softRender()},200));
+
+function current(){const date=S.date||today(),wid=date+"_"+S.day,w=clone(S.workouts[wid]||{id:wid,date,day:S.day,title:routineOn(S.day,date).name,entries:{},done:false});if(S.planView[date]){w.plan=S.planView[date];w.title=routineOn(S.day,date).name}return w}
+const entry=(w,id)=>w.entries[id]||(w.entries[id]={sets:[]});
+const slot=(e,j)=>{while(e.sets.length<=j)e.sets.push({});return e.sets[j]};
+
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-a]");if(!b)return;
+  const a=b.dataset.a,v=b.dataset.v,j=+b.dataset.j;
+  if(a==="tadd"){tEnd=Math.max(tEnd,Date.now())+15000;return run()}
+  if(a==="tstop"){clearInterval(tInt);$("#timer").style.display="none";return}
+  if(a==="rest")return startTimer(+v);
+  if(a==="saveabs")return saveAbsence();
+  if(a==="closecheer")S.cheer="";
+  else if(a==="edit")S.editing=v||null;
+  else if(a==="saveex"){
+    const val=k=>document.getElementById("ed-"+k).value.trim();
+    save("config","exercises",{...(S.config.exercises||{}),[v]:{n:val("n")||exInfo(v).n,c:val("c"),f:val("f").split("\n").map(s=>s.trim()).filter(Boolean),e:val("e"),step:num(val("step"))??exInfo(v).step}});S.editing=null}
+  else if(a==="absent"){S.absent=S.absent===v?null:v;S.reason="";S.note="";S.absMsg=""}
+  else if(a==="reason")S.reason=v;
+  else if(a==="lang")save("config","prefs",{lang:v});
+  else if(a==="closeday"){S.pick=null;S.absent=null;S.reason="";S.absMsg="";S.confirm=null}
+  else if(a==="pick"){S.pick=S.pick===v?null:v;S.absent=null;S.confirm=null}
+  else if(a==="logpast"){const [date,k]=v.split("|");S.tab="allena";S.day=k;S.date=date;S.open=null;window.scrollTo(0,0)}
+  else if(a==="present"){const [date,k]=v.split("|"),id=date+"_"+k,old=S.workouts[id],w={id,date,day:k,title:dayName(k,date),entries:old?.entries||{},done:true};if(old?.note&&!old.skipped)w.note=old.note;for(const f of KEEP)if(old?.[f])w[f]=old[f];
+    if(k!=="MT"&&!Object.values(w.entries).some(e=>e.sets?.some(x=>x?.done)))w.blank=true;
+    if(k!=="MT")for(const o of list("workouts"))if(o.date===date&&o.id!==id&&o.day!=="MT"&&o.skipped)save("workouts",o.id,null);
+    save("workouts",id,w);S.cheer=cheer(w);S.absent=null}
+  else if(a==="tab"){S.tab=v;S.editing=null;S.confirm=null;S.msg="";S.bmsg="";S.vacMsg="";S.finMsg="";S.repMsg="";S.rcMsg="";S.busy=null;if(v!=="allena")S.date=null;window.scrollTo(0,0);try{window.history.replaceState(null,"","#"+v)}catch(e){}}
+  else if(a==="start"){S.tab="allena";S.day=v;S.date=null;S.open=null;window.scrollTo(0,0)}
+  else if(a==="day"){S.day=v;S.open=null}
+  else if(a==="open")S.open=openId()===v?"":v;
+  else if(a==="done"){
+    const w=current(),it=dayEx(S.day,w.id).find(e=>e[0]===v);
+    S.open=v;
+    if(w.skipped){delete w.skipped;delete w.reason;delete w.reply;delete w.note}
+    const s=slot(entry(w,v),j);
+    if(s.done)s.done=false;else{
+      const k=num(document.getElementById("k-"+v+"-"+j).value),r=num(document.getElementById("r-"+v+"-"+j).value);
+      if(r==null||(k==null&&!exInfo(v).bw)){banner("Scrivi ripetizioni e peso prima di segnare la serie.");setTimeout(()=>banner(""),2500);return render()}
+      s.kg=k??0;s.reps=r;s.done=true;delete w.blank;
+      if(setsOf(entry(w,v)).length<(deloadOn(w.date)?Math.ceil(it[1]/2):it[1]))startTimer(it[4]);else{clearInterval(tInt);$("#timer").style.display="none"}
+    }
+    save("workouts",w.id,w)}
+  else if(a==="feel"){const w=current();S.open=v;entry(w,v).feel=b.dataset.f;save("workouts",w.id,w)}
+  else if(a==="finish"||a==="finishblank"){
+    const w=current(),has=Object.values(w.entries).some(e=>e.sets?.some(x=>x?.done));
+    if(a==="finish"&&!has)S.finMsg="Nessuna serie segnata: spunta almeno una serie, oppure usa «Segna presente senza serie».";
+    else{w.done=true;delete w.skipped;delete w.reason;delete w.reply;delete w.note;if(has)delete w.blank;else w.blank=true;S.finMsg="";save("workouts",w.id,w);S.cheer=cheer(w);if(!has){S.tab="oggi";S.date=null;window.scrollTo(0,0)}}}
+  else if(a==="gotoday"){S.date=null;S.open=null}
+  else if(a==="legend")S.legend=!S.legend;
+  else if(a==="tech")S.tech[v]=!S.tech[v];
+  else if(a==="lstep"){
+    const w=current(),it=dayEx(S.day,w.id).find(e=>e[0]===v),x=exInfo(v),d=+b.dataset.d,sg=suggest(it,w.id),en=entry(w,v),n=Math.max(deloadOn(S.date||today())?Math.ceil(it[1]/2):it[1],en.sets.length);
+    S.open=v;let base=null;
+    for(let i=0;i<n;i++){const s=slot(en,i);if(s.done)continue;
+      if(base===null)base=s.kg??(i>0&&en.sets[i-1]?.kg!=null?en.sets[i-1].kg:sg.kg)??0;
+      s.kg=Math.max(0,Math.round((base+d*x.step)*100)/100)}
+    save("workouts",w.id,w)}
+  else if(a==="muay"){const t=today(),id=t+"_MT",had=S.workouts[id]?.done,w={id,date:t,day:"MT",title:"Muay Thai",entries:{},done:true};save("workouts",id,had?null:w);S.cheer=had?"":cheer(w)}
+  else if(a==="month")S.month+=+v;
+  else if(a==="ask")S.confirm=v;
+  else if(a==="delw"){save("workouts",v,null);S.confirm=null}
+  else if(a==="delp"){const p=S.photos[v];save("photos",v,null);S.confirm=null;if(p)assets?.delete(p.assetId).catch(()=>{})}
+  else if(a==="savebody"){
+    const d={...(S.draftBody||{})},date=$("#b-date").value||today(),row={id:date,date};
+    for(const [k] of BODYF){const n=num(d[k]??"");if(n!=null)row[k]=n}
+    if(Object.keys(row).length<3)S.msg="Inserisci almeno un valore.";else{save("body",date,row);S.draftBody=null;S.msg="Pesata salvata."}}
+  else if(a==="swap"){const t=today(),c=mealCfg(),ok=options(v).filter(m=>!c.dislike.includes(m.id)),cur=ok.findIndex(m=>m.id===mealFor(v,t).id);saveMeals(c=>c.pick[t+"_"+v]=ok[(cur+1)%ok.length].id)}
+  else if(a==="dislike")saveMeals(c=>c.dislike.push(v));
+  else if(a==="restore")saveMeals(c=>c.dislike=c.dislike.filter(x=>x!==v));
+  else if(a==="ai")return askMeal(v);
+  else if(a==="shweek")S.shopWeek=+v;
+  else if(a==="pic")saveShop(c=>c.got=c.got.includes(v)?c.got.filter(x=>x!==v):[...c.got,v]);
+  else if(a==="picreset")saveShop(c=>c.got=[]);
+  else if(a==="shopen")S.editing=S.editing==="sh:"+v?null:"sh:"+v;
+  else if(a==="shsub"||a==="shown"){const n=(a==="shown"?$("#sh-own").value:b.dataset.to).trim().slice(0,60);if(a==="shown"&&!n)return;saveShop(c=>{if(n)c.sub[v]=n;else delete c.sub[v]});S.editing=null}
+  else if(a==="shadd"){const n=$("#sh-new").value.trim().slice(0,60);if(n){$("#sh-new").value="";saveShop(c=>c.extra.push({id:"e"+Date.now(),n}))}}
+  else if(a==="shdel")saveShop(c=>{c.extra=c.extra.filter(x=>x.id!==v);c.got=c.got.filter(x=>x!==v)});
+  else if(a==="noeat"){const t=today(),old=(eatCfg().alt[t]||{})[v];saveEaten(c=>{const l=c.none[t]||[];if(l.includes(v))c.none[t]=l.filter(x=>x!==v);else{c.none[t]=[...l,v];c.log[t]=(c.log[t]||[]).filter(x=>x!==v);if(c.alt[t])delete c.alt[t][v]}});if(old?.assetId)assets?.delete(old.assetId).catch(()=>{})}
+  else if(a==="rcsave"){const d=S.rcDraft||{date:today()},total=num(d.total??"");
+    if(total==null)S.rcMsg="Scrivi il totale.";
+    else{save("config","receipts",{items:[...receipts(),{id:"r"+Date.now(),date:d.date||today(),total,note:String(d.note||"").trim().slice(0,200),assetId:d.assetId||""}]});S.rcDraft=null;S.rcMsg="Scontrino salvato."}}
+  else if(a==="rcdel"){const old=receipts().find(x=>x.id===v);save("config","receipts",{items:receipts().filter(x=>x.id!==v)});S.confirm=null;if(old?.assetId)assets?.delete(old.assetId).catch(()=>{})}
+  else if(a==="busy")S.busy=S.busy===v?null:v;
+  else if(a==="swapex"){const w=current(),to=b.dataset.to;w.swap={...(w.swap||{})};if(to)w.swap[v]=to;else delete w.swap[v];S.busy=null;S.open=to||v;save("workouts",w.id,w)}
+  else if(a==="skipex"||a==="later"){const w=current(),f=a==="later"?"later":"skip",l=w[f]||[];w[f]=l.includes(v)?l.filter(x=>x!==v):[...l,v];S.busy=null;S.open=null;save("workouts",w.id,w)}
+  else if(a==="plan"){const date=S.date||today(),wid=date+"_"+S.day;S.planView[date]=v;S.open=null;S.busy=null;if(S.workouts[wid]){const w=current();save("workouts",w.id,w)}}
+  else if(a==="report")return askReport();
+  else if(a==="fig")S.fig[v]=!S.fig[v];
+  else if(a==="eat")saveEaten(c=>{const t=today(),l=c.log[t]||[];if(c.none[t])c.none[t]=c.none[t].filter(x=>x!==v);if(l.includes(v)&&c.alt[t])delete c.alt[t][v];c.log[t]=l.includes(v)?l.filter(x=>x!==v):[...l,v]});
+  else if(a==="altopen"){const old=(eatCfg().alt[today()]||{})[v];S.altDraft={slot:v,n:old?.n||"",k:old?.k??"",p:old?.p??"",assetId:old?.assetId||""};S.altBlob=null;S.altMsg="";S.editing="alt:"+v}
+  else if(a==="altest")return estimateAlt();
+  else if(a==="altsave"){const d=S.altDraft||{},k=Math.round(num(d.k)||0),p=Math.round(num(d.p)||0),n=String(d.n||"").trim();
+    if(!n&&!d.assetId)S.altMsg="Scrivi cosa hai mangiato o aggiungi una foto.";
+    else if(!k)S.altMsg="Inserisci le kcal, oppure usa «Stima con Claude».";
+    else{saveEaten(c=>{const t=today();(c.alt[t]=c.alt[t]||{})[v]={n:n||"Pasto da foto",k,p,assetId:d.assetId||""};const l=c.log[t]||[];if(!l.includes(v))c.log[t]=[...l,v];if(c.none[t])c.none[t]=c.none[t].filter(x=>x!==v)});S.editing=null;S.altDraft=null;S.altBlob=null;S.altMsg=""}}
+  else if(a==="altdel"){const old=(eatCfg().alt[today()]||{})[v];saveEaten(c=>{const t=today();if(c.alt[t])delete c.alt[t][v];c.log[t]=(c.log[t]||[]).filter(x=>x!==v)});if(old?.assetId)assets?.delete(old.assetId).catch(()=>{})}
+  else if(a==="tgsave"){const k=Math.round(num($("#tg-k").value)||0),p=Math.round(num($("#tg-p").value)||0);if(k>0&&p>0)save("config","targets",{kcal:k,prot:p})}
+  else if(a==="bkcopy"){S.bkText=JSON.stringify({v:1,at:today(),workouts:S.workouts,body:S.body,photos:S.photos,config:S.config});S.bkMsg="Backup pronto qui sotto: copialo a mano.";
+    try{navigator.clipboard.writeText(S.bkText).then(()=>{S.bkMsg="Backup copiato negli appunti.";softRender()},()=>{})}catch(e){}}
+  else if(a==="bkgo"){S.confirm=null;
+    try{const d=JSON.parse(S.bkText);if(!d||d.v!==1)throw new Error("formato");let n=0;
+      for(const col of ["workouts","body","photos","config"])for(const [id,row] of Object.entries(d[col]||{}))if(row&&typeof row==="object"){save(col,id,row);n++}
+      S.bkMsg="Ripristinati "+n+" elementi."}catch(e){S.bkMsg="Testo non valido: ripristino annullato."}}
+  else if(a==="savevac"){
+    const d=S.vacDraft||{from:today(),to:today(),note:""};
+    if(!d.from||!d.to)S.vacMsg="Scegli le date.";
+    else if(d.to<d.from)S.vacMsg="La data di fine è prima dell'inizio.";
+    else{save("config","vacation",{items:[...vacs(),{id:"v"+Date.now(),from:d.from,to:d.to,note:(d.note||"").trim().slice(0,80),type:VTYPES.some(x=>x[0]===d.type)?d.type:"ferie"}]});S.vacDraft=null;S.vacMsg=""}}
+  else if(a==="delvac"){save("config","vacation",{items:vacs().filter(x=>x.id!==v)});S.confirm=null}
+  else if(a==="supp")saveSupps(c=>{const t=today(),l=c.log[t]||[];c.log[t]=l.includes(v)?l.filter(x=>x!==v):[...l,v]});
+  else if(a==="suppall")saveSupps(c=>{const t=today();c.log[t]=SUPPS.filter(s=>suppDue(s,t)).map(s=>s.id)});
+  else if(a==="suppreset")saveSupps(c=>{delete c.log[today()]});
+  else if(a==="sedit")S.editing="s:"+v;
+  else if(a==="ssave"){const w=$("#se-when").value.trim().slice(0,40),n=$("#se-note").value.trim().slice(0,120);saveSupps(c=>{c.over[v]={when:w,note:n}});S.editing=null}
+  else if(a==="bf")S.bf=v;
+  else if(a==="badd"){
+    const d=S.bdraft||{},n=(d.n||"").trim();
+    if(!n)S.bmsg="Scrivi il nome del piatto.";
+    else{saveBucket(l=>l.push({id:"b"+Date.now(),n:n.slice(0,80),note:(d.note||"").trim().slice(0,160),prio:[0,1,2].includes(+d.prio)?+d.prio:1,tried:false,added:today(),plan:""}));S.bdraft=null;S.bmsg=""}}
+  else if(a==="btry")saveBucket(l=>{const x=l.find(y=>y.id===v);if(x)x.tried=!x.tried});
+  else if(a==="bprio")saveBucket(l=>{const x=l.find(y=>y.id===v);if(x)x.prio=((+x.prio||0)+1)%3});
+  else if(a==="bnote")S.editing="b:"+v;
+  else if(a==="bnsave"){const n=$("#bn-note").value.trim().slice(0,160);saveBucket(l=>{const x=l.find(y=>y.id===v);if(x)x.note=n});S.editing=null}
+  else if(a==="bplan")S.editing="p:"+v;
+  else if(a==="bpsave"){
+    const k=Math.round(num($("#bp-k").value)||0),p=Math.round(num($("#bp-p").value)||0),s=$("#bp-slot").value,it=bucketItems().find(x=>x.id===v);
+    if(!it)S.editing=null;
+    else if(!k)S.bmsg="Inserisci le kcal stimate.";
+    else{const m={id:"b"+Date.now(),n:it.n,k,p,m:10,how:it.note||"",i:[[it.n,1,"pz"]]};
+      saveMeals(c=>{(c.custom[s]=c.custom[s]||[]).push(m);c.pick[today()+"_"+s]=m.id});
+      saveBucket(l=>{const x=l.find(y=>y.id===v);if(x)x.plan=s});S.editing=null;S.bmsg=""}}
+  else if(a==="bdel"){saveBucket(l=>{const i=l.findIndex(y=>y.id===v);if(i>=0)l.splice(i,1)});S.confirm=null}
+  else if(a==="eday")S.editDay=v;
+  else if(a==="up")return saveDay(d=>{const i=+v;[d.ex[i-1],d.ex[i]]=[d.ex[i],d.ex[i-1]]});
+  else if(a==="rm")return saveDay(d=>d.ex.splice(+v,1));
+  else if(a==="newex"){const n=$("#newex").value.trim();if(n)saveDay((d,c)=>{const id="u"+Date.now();c[id]=n;d.ex.push([id,3,8,12,90])});return}
+  render();
+});
+document.addEventListener("input",ev=>{const t=ev.target;
+  if(t.dataset.body){S.draftBody=S.draftBody||{date:today()};S.draftBody[t.dataset.body]=t.value}
+  else if(t.id==="bk-json")S.bkText=t.value;
+  else if(t.dataset.vac){S.vacDraft=S.vacDraft||{from:today(),to:today(),note:""};S.vacDraft[t.dataset.vac]=t.value}
+  else if(t.dataset.alt&&S.altDraft)S.altDraft[t.dataset.alt]=t.value;
+  else if(t.dataset.rc){S.rcDraft=S.rcDraft||{date:today(),total:"",note:"",assetId:""};S.rcDraft[t.dataset.rc]=t.value}
+  else if(t.dataset.bk){S.bdraft=S.bdraft||{n:"",note:"",prio:1};S.bdraft[t.dataset.bk]=t.value}});
+document.addEventListener("change",ev=>{
+  const t=ev.target;
+  if(t.dataset.wk){const w=current();w[t.dataset.wk]=t.value.trim();save("workouts",w.id,w)}
+  else if(t.dataset.set){const w=current();S.open=t.dataset.set;const s=slot(entry(w,t.dataset.set),+t.dataset.j),n=num(t.value);if(n==null)delete s[t.dataset.f];else s[t.dataset.f]=n;save("workouts",w.id,w)}
+  else if(t.dataset.var!=null){const i=+t.dataset.var;S.editing=null;if(S.tab==="allena")S.open=t.value;saveDay(d=>d.ex[i][0]=t.value,t.dataset.day)}
+  else if(t.dataset.edit){const n=num(t.value);if(n)saveDay(d=>d.ex[+t.dataset.edit][+t.dataset.j]=Math.round(n))}
+  else if(t.id==="wdate"){S.date=t.value||null;render()}
+  else if(t.id==="exsel"){S.ex=t.value;render()}
+  else if(t.id==="chartsel"){S.chart=t.value;render()}
+  else if(t.id==="pose")S.pose=t.value;
+  else if(t.id==="pickgym"){S.pickGym=t.value;render()}
+  else if(t.id==="dow")saveDay(d=>d.dow=+t.value);
+  else if(t.id==="addex"&&t.value)saveDay(d=>d.ex.push([t.value,3,8,12,90]));
+  else if(t.id==="scalefile"&&t.files[0])readScale(t.files[0]);
+  else if(t.id==="altfile"&&t.files[0])altPhoto(t.files[0]);
+  else if(t.id==="rcfile"&&t.files[0])receiptPhoto(t.files[0]);
+  else if(t.id==="photofile"&&t.files[0])addPhoto(t.files[0]);
+});
+async function shrink(file,max){
+  const url=URL.createObjectURL(file);
+  try{const img=new Image();img.src=url;await img.decode();
+    const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("immagine non leggibile")),"image/jpeg",.88));
+  }finally{URL.revokeObjectURL(url)}
+}
+async function readScale(file){
+  S.msg="Leggo lo screenshot…";render();
+  try{
+    const r=await sample.json("Questo è lo screenshot di un'app di una bilancia impedenziometrica. Rispondi solo con un oggetto JSON con le chiavi date (YYYY-MM-DD, data della misura), weight, fat (percentuale), fatMass (kg), lean (kg), muscle (massa muscolare kg), water (percentuale), visceral, bmr, protein (percentuale), bone (kg), heart. Numeri con il punto decimale. Usa null se un valore non si legge.",{images:[await shrink(file,2000)]});
+    const d={date:/^\d{4}-\d\d-\d\d$/.test(r?.date)?r.date:today()};
+    for(const [k] of BODYF){const n=num(r?.[k]??"");if(n!=null)d[k]=n}
+    S.draftBody=d;S.msg="Controlla i valori e la data, poi premi Salva pesata.";
+  }catch(e){S.msg="Lettura non riuscita. Inserisci i valori a mano."}
+  render();
+}
+async function addPhoto(file){
+  banner("Carico la foto…");
+  try{const up=await assets.upload(await shrink(file,1400)),id="p"+Date.now();save("photos",id,{id,date:today(),pose:S.pose,assetId:up.id});banner("")}
+  catch(e){banner("Foto non caricata. Riprova con un JPG o PNG.")}
+  render();
+}
+async function askMeal(s){
+  S.ai[s]="…";render();
+  try{
+    const label=SLOTS.find(x=>x[0]===s)[1],ref=mealFor(s,today())||SLOTS.find(x=>x[0]===s)[2][0];
+    const no=mealCfg().dislike.map(id=>findMeal(id)?.n).filter(Boolean);
+    const r=await sample.json(`Proponi un piatto nuovo per "${label}" per uno studente nei Paesi Bassi che si allena molto. Economico, pochissima cucina (microonde, mini blender, due fornelli, frigo piccolo). Circa ${ref.k} kcal e ${ref.p} g di proteine. Diverso da: ${options(s).map(m=>m.n).join(", ")}. Non gli piacciono: ${no.join(", ")||"niente di noto"}. Scrivi i testi in ${en()?"inglese":"italiano"}. Rispondi solo JSON: {"n":"nome","k":kcal,"p":grammi di proteine,"m":minuti,"how":"una frase","i":[{"n":"ingrediente","q":numero,"u":"g|ml|pz|fette"}]}`,{cache:false});
+    const m={id:"x"+Date.now(),n:String(r.n||""),k:Math.round(+r.k),p:Math.round(+r.p)||0,m:Math.round(+r.m)||10,how:String(r.how||""),i:r.i.map(x=>[String(x.n),+x.q||0,String(x.u)])};
+    if(!m.n||!m.k)throw new Error("risposta incompleta");
+    saveMeals(c=>{(c.custom[s]=c.custom[s]||[]).push(m);c.pick[today()+"_"+s]=m.id});delete S.ai[s];
+  }catch(e){S.ai[s]="Nessuna proposta questa volta. Riprova tra poco."}
+  render();
+}
+
+window.addEventListener?.("resize",()=>{drawCharts();if(en())translate($("#app"))});
+function readShifts(payload){
+  const data=typeof payload==="string"?JSON.parse(payload):payload;
+  if(!Array.isArray(data?.events))return;
+  const t=today(),old=S.config.calendar,days=[...new Set(data.events.filter(e=>/shift|prodrive/i.test(e.summary||"")&&e.start?.dateTime&&+e.start.dateTime.slice(11,13)<12).map(e=>e.start.dateTime.slice(0,10)))].sort();
+  /* una risposta vuota non cancella i turni futuri salvati; i giorni passati non cambiano più */
+  if(!data.events.length&&(old?.busy||[]).some(d=>d>=t)){S.calError="Google Calendar ha risposto senza eventi: tengo i turni salvati.";return softRender()}
+  const next=old?[...old.busy.filter(d=>d<t),...days.filter(d=>d>=t)]:days;
+  S.calError="";S.calSeen=new Date().toTimeString().slice(0,5);
+  if(canWrite("config")&&(!old||old.updated!==t||old.busy.join()!==next.join()))save("config","calendar",{busy:next,updated:t});
+  softRender();
+}
+let calStarted=false;
+async function watchCalendar(){
+  if(calStarted)return;calStarted=true;
+  const failed=()=>{S.calError="Google Calendar non raggiungibile: uso gli ultimi turni salvati.";softRender()};
+  try{
+    const mcp=await claude.use("mcp");if(!mcp)return failed();
+    mcp.watchTool("Google Calendar","list_events",{startTime:START+"T00:00:00",endTime:iso(addDays(90))+"T00:00:00",fullText:"shift",pageSize:250,orderBy:"startTime"},ev=>{
+      if(ev.type!=="data")return failed();
+      try{readShifts(ev.result.payload)}catch(e){failed()}
+    });
+  }catch(e){failed()}
+}
+if(VIEWS[location.hash.slice(1)])S.tab=location.hash.slice(1);
+render();
+(async()=>{
+  const noSave=t=>{offline=true;banner(t);softRender()};
+  if(!window.claude?.use)return noSave("Anteprima: i dati non vengono salvati.");
+  const wait=setTimeout(()=>{if(!S.ready.workouts)banner("I dati non si caricano. Controlla la connessione.")},10000);
+  claude.use("assets").then(x=>{assets=x;softRender()});
+  claude.use("sample").then(x=>{sample=x;softRender()});
+  db=await claude.use("db");
+  if(!db){clearTimeout(wait);return noSave("Accedi a Claude per salvare i tuoi dati. Ora non vengono salvati.")}
+  for(const col of ["workouts","body","photos","config"]){
+    db.collection(col).onSnapshot(snap=>{
+      const o={};for(const d of snap.docs)o[d.id]=col==="config"?unpack(d.id,d.data()):clone(d.data());
+      S[col]=o;if(!snap.metadata?.fromCache){S.ready[col]=true;clearTimeout(wait);if(!failed.size)banner("");if(col==="config")watchCalendar();autoDeload()}
+      softRender();
+    },e=>banner("Errore nel leggere i dati ("+(e.code||e.message)+")."));
+  }
+})();
+</script>
+</body>
+</html>

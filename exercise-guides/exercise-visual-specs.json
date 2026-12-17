@@ -1,0 +1,108 @@
+[
+  {
+    "id": "lat",
+    "equipment": ["cable", "machine"],
+    "view": "side",
+    "start": { "h": [48, 70], "t": -8, "th": 90, "sn": 182, "ua": 8, "fa": 4 },
+    "end": { "ua": 208, "fa": 28 },
+    "scene": { "lines": ["38,74 66,74", "36,74 36,91", "56,66 76,66"], "cable": [52, 4], "implement": "bar" },
+    "track": [{ "pt": "wr", "bend": -1 }],
+    "angles": [{ "joint": "elbow", "pose": "end" }],
+    "highlight": [
+      { "seg": "torso", "role": "primary" },
+      { "seg": "uarm", "role": "secondary" }
+    ],
+    "muscles": { "primary": ["lats"], "secondary": ["biceps", "rhomboids", "delts_rear", "traps"] },
+    "steps": {
+      "setup": "Siediti con le cosce bloccate dai cuscini, petto alto, presa neutra poco più larga delle spalle.",
+      "path": "Tira la barra verso il petto alto portando i gomiti in basso e dietro, non davanti.",
+      "control": "Pausa di un secondo, poi risali lentamente fino ad allungare bene i dorsali."
+    },
+    "mistake": "Buttarsi indietro e tirare con le braccia."
+  },
+  {
+    "id": "pull",
+    "equipment": ["bodyweight", "bar"],
+    "view": "side",
+    "start": { "h": [60, 62], "t": 2, "w": [62, 11], "es": 1, "th": 190, "sn": 250 },
+    "end": { "h": [60, 46] },
+    "scene": { "lines": ["38,11 86,11"] },
+    "track": [{ "pt": "head", "bend": 0.2 }],
+    "angles": [{ "joint": "elbow", "pose": "end" }],
+    "highlight": [
+      { "seg": "torso", "role": "primary" },
+      { "seg": "uarm", "role": "secondary" }
+    ],
+    "muscles": { "primary": ["lats"], "secondary": ["biceps", "rhomboids", "traps", "forearms", "core"] },
+    "steps": {
+      "setup": "Parti appeso a braccia tese, spalle lontane dalle orecchie, glutei e addome contratti.",
+      "path": "Porta il petto verso la sbarra spingendo i gomiti nelle tasche posteriori, mento oltre la sbarra.",
+      "control": "Scendi in 2-3 secondi fino a braccia tese, senza dondolare."
+    },
+    "mistake": "Mezze ripetizioni e slancio con le gambe."
+  },
+  {
+    "id": "ohp",
+    "equipment": ["barbell"],
+    "view": "side",
+    "start": { "h": [60, 51], "t": 0, "f": [58, 91], "ua": 165, "fa": 12 },
+    "end": { "ua": 6, "fa": 4 },
+    "scene": { "lines": [], "implement": "bar" },
+    "track": [{ "pt": "wr", "bend": 1 }],
+    "angles": [{ "joint": "elbow", "pose": "start" }],
+    "highlight": [
+      { "at": "sh", "r": 7, "role": "primary" },
+      { "seg": "uarm", "role": "secondary" }
+    ],
+    "muscles": { "primary": ["delts_front"], "secondary": ["delts_side", "triceps", "traps", "core"] },
+    "steps": {
+      "setup": "In piedi, bilanciere sulla clavicola, avambracci verticali, glutei e addome duri.",
+      "path": "Spingi in verticale e fai passare la testa avanti quando il bilanciere supera la fronte.",
+      "control": "Blocca in alto con i bicipiti vicino alle orecchie, poi scendi controllando."
+    },
+    "mistake": "Inarcare la zona lombare."
+  },
+  {
+    "id": "bench",
+    "equipment": ["barbell", "bench"],
+    "view": "side",
+    "start": { "h": [60, 66], "t": 270, "f": [76, 91], "ua": 2, "fa": 2 },
+    "end": { "ua": 195, "fa": 6 },
+    "scene": { "lines": ["14,71 68,71", "22,71 22,91", "62,71 62,91"], "implement": "bar" },
+    "track": [{ "pt": "wr", "bend": 1 }],
+    "angles": [{ "joint": "elbow", "pose": "end" }],
+    "highlight": [
+      { "seg": "torso", "role": "primary" },
+      { "seg": "uarm", "role": "secondary" }
+    ],
+    "muscles": { "primary": ["pecs"], "secondary": ["triceps", "delts_front"] },
+    "steps": {
+      "setup": "Scapole chiuse e basse, piedi piantati, bilanciere sopra la linea degli occhi.",
+      "path": "Scendi verso lo sterno basso con i gomiti a 45-70° dal busto e i polsi dritti.",
+      "control": "Tocca senza rimbalzare e spingi indietro e un po' in alto fino al blocco."
+    },
+    "mistake": "Rimbalzo sul petto o sedere che si stacca dalla panca."
+  },
+  {
+    "id": "squat",
+    "equipment": ["barbell"],
+    "view": "side",
+    "start": { "h": [58, 51], "t": 6, "f": [60, 91], "noarm": 1 },
+    "end": { "h": [48, 68], "t": 38 },
+    "scene": { "lines": [], "implement": "bar", "implementAt": "sh" },
+    "track": [{ "pt": "hip", "bend": -0.6 }],
+    "angles": [{ "joint": "knee", "pose": "end" }, { "joint": "hip", "pose": "end" }],
+    "highlight": [
+      { "seg": "thigh", "role": "primary" },
+      { "at": "hip", "r": 6.5, "role": "primary" },
+      { "seg": "torso", "role": "secondary" }
+    ],
+    "muscles": { "primary": ["quads", "glutes"], "secondary": ["hamstrings", "core", "lowerback"] },
+    "steps": {
+      "setup": "Piedi poco più larghi delle anche, bilanciere sui trapezi, respira e blocca l'addome.",
+      "path": "Siediti tra i talloni con le ginocchia in linea con le punte e il busto stabile.",
+      "control": "Scendi in 2 secondi, risali spingendo il pavimento. Ginocchio destro: fermati se senti dolore."
+    },
+    "mistake": "Caricare la gamba sinistra per proteggere la destra."
+  }
+]
